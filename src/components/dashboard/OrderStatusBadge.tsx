@@ -1,7 +1,7 @@
-import type { ManagerOrderStatus } from "@/types/manager";
+import type { OrderStatus } from "@/types/customer";
 
 const ORDER_STATUS_META: Record<
-  ManagerOrderStatus,
+  OrderStatus,
   { label: string; badgeClass: string }
 > = {
   pending: { label: "Pending", badgeClass: "badge-warning" },
@@ -18,7 +18,7 @@ const ORDER_STATUS_META: Record<
   delivered: { label: "Delivered", badgeClass: "badge-success" },
 };
 
-export function OrderStatusBadge({ status }: { status: ManagerOrderStatus }) {
+export function OrderStatusBadge({ status }: { status: OrderStatus }) {
   const meta = ORDER_STATUS_META[status] || {
     label: status,
     badgeClass: "badge-ghost",

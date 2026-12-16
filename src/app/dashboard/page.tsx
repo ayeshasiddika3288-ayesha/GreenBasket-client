@@ -18,6 +18,8 @@ function DashboardFoundationContent() {
       router.replace("/dashboard/admin");
     } else if (user?.role === "store_manager") {
       router.replace("/dashboard/manager");
+    } else if (user?.role === "customer") {
+      router.replace("/dashboard/customer");
     }
   }, [user, router]);
 
