@@ -2,7 +2,9 @@
 
 import {
   AlertTriangle,
+  Banknote,
   CheckCircle2,
+  CreditCard,
   MapPin,
   Phone,
   ShoppingBag,
@@ -17,7 +19,12 @@ import { useCart } from "@/providers/CartProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { ApiClientError } from "@/services/apiClient";
 import { checkoutCartRequest } from "@/services/customerService";
+import {
+  initiateSslcommerzRequest,
+  selectCodRequest,
+} from "@/services/paymentService";
 import type { CheckoutResult } from "@/types/customer";
+import type { GatewayMethod } from "@/types/payment";
 import { formatPrice } from "@/utilities/format";
 
 const createIdempotencyKey = () =>
@@ -34,39 +41,90 @@ export default function CustomerCheckoutPage() {
   const [contactNumber, setContactNumber] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [deliveryNotes, setDeliveryNotes] = useState("");
+  const [paymentMethod, setPaymentMethod] =
+    useState<GatewayMethod>("sslcommerz");
   const [idempotencyKey] = useState(createIdempotencyKey);
 
   const [submitting, setSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  const [completedCheckout, setCompletedCheckout] =
-    useState<CheckoutResult | null>(null);
+  const [completedCodCheckout, setCompletedCodCheckout] = useState<{
+    checkout: CheckoutResult;
+    transactionId: string;
+  } | null>(null);
+  const [pendingPaymentOrderGroup, setPendingPaymentOrderGroup] = useState<
+    string | null
+  >(null);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting) return;
     setCheckoutError(null);
     setSubmitting(true);
 
     try {
-      const res = await checkoutCartRequest({
-        recipientName: recipientName.trim(),
-        contactNumber: contactNumber.trim(),
-        deliveryAddress: deliveryAddress.trim(),
-        deliveryNotes: deliveryNotes.trim(),
-        idempotencyKey,
-      });
+      let groupId = pendingPaymentOrderGroup;
+      let checkoutResult: CheckoutResult | null = null;
 
-      const result = res.data ?? null;
-      setCompletedCheckout(result);
-      await refreshCart();
-      showToast(
-        `Placed ${result?.orders.length || 1} store order(s) successfully.`,
-        "success"
-      );
+      if (!groupId) {
+        const checkoutRes = await checkoutCartRequest({
+          recipientName: recipientName.trim(),
+          contactNumber: contactNumber.trim(),
+          deliveryAddress: deliveryAddress.trim(),
+          deliveryNotes: deliveryNotes.trim(),
+          idempotencyKey,
+        });
+        checkoutResult = checkoutRes.data ?? null;
+        groupId = checkoutResult?.checkoutGroupId || null;
+        if (groupId) {
+          setPendingPaymentOrderGroup(groupId);
+        }
+        await refreshCart();
+      }
+
+      if (!groupId) {
+        throw new Error("Could not determine checkout group ID.");
+      }
+
+      if (paymentMethod === "cod") {
+        const codRes = await selectCodRequest(groupId);
+        const codTxId = codRes.data?.payment?.transactionId || "";
+        if (checkoutResult) {
+          setCompletedCodCheckout({
+            checkout: checkoutResult,
+            transactionId: codTxId,
+          });
+        } else {
+          setCompletedCodCheckout({
+            checkout: {
+              checkoutGroupId: groupId,
+              orders: [],
+              duplicatePrevented: false,
+              transactionMode: "cod",
+            },
+            transactionId: codTxId,
+          });
+        }
+        showToast(
+          "Cash on Delivery order(s) placed. Payment remains unpaid until delivery.",
+          "success"
+        );
+        return;
+      }
+
+      // SSLCommerz hosted payment initiation
+      const sslRes = await initiateSslcommerzRequest(groupId);
+      const gatewayUrl = sslRes.data?.gatewayPageURL;
+      if (!gatewayUrl) {
+        throw new Error("SSLCommerz did not return a hosted payment URL.");
+      }
+      window.location.assign(gatewayUrl);
     } catch (err) {
       const msg =
         err instanceof ApiClientError
           ? err.message
-          : "Checkout failed. Please verify your cart and try again.";
+          : err instanceof Error
+            ? err.message
+            : "Checkout failed. Please try again.";
       setCheckoutError(msg);
       showToast(msg, "error");
     } finally {
@@ -74,7 +132,8 @@ export default function CustomerCheckoutPage() {
     }
   };
 
-  if (completedCheckout) {
+  if (completedCodCheckout) {
+    const { checkout, transactionId } = completedCodCheckout;
     return (
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="card border border-success/30 bg-base-100 p-8 shadow-sm">
@@ -84,55 +143,64 @@ export default function CustomerCheckoutPage() {
             </span>
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight">
-                Order(s) Placed Successfully
+                Cash on Delivery Order Placed
               </h1>
               <p className="mt-1 text-sm text-base-content/75">
                 Checkout Group ID:{" "}
                 <span className="font-mono font-bold text-base-content">
-                  {completedCheckout.checkoutGroupId}
+                  {checkout.checkoutGroupId}
                 </span>
+                {transactionId && (
+                  <>
+                    {" "}
+                    • Reference:{" "}
+                    <span className="font-mono font-semibold">
+                      {transactionId}
+                    </span>
+                  </>
+                )}
               </p>
               <p className="mt-1 text-xs text-base-content/65">
-                Created {completedCheckout.orders.length} store-specific{" "}
-                {completedCheckout.orders.length === 1 ? "order" : "orders"}{" "}
-                with status <strong>Pending</strong> and payment{" "}
-                <strong>Unpaid</strong> (online payment gateway &amp; COD
-                confirmation will be completed in Step 7).
+                Payment Method: <strong>Cash on Delivery (COD)</strong> •
+                Payment Status: <strong>Unpaid</strong> (collected at your
+                doorstep upon delivery).
               </p>
             </div>
           </div>
 
-          <div className="mt-6 space-y-3">
-            {completedCheckout.orders.map((order) => {
-              const storeName =
-                typeof order.store === "object" && order.store
-                  ? order.store.name
-                  : "Partner Store";
-              return (
-                <div
-                  key={order.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-base-300 bg-base-200/60 p-4 text-sm"
-                >
-                  <div>
-                    <p className="font-mono font-bold text-base-content">
-                      {order.orderNumber}
-                    </p>
-                    <p className="text-xs text-base-content/70">
-                      Store: {storeName} • {order.items.length} item(s)
-                    </p>
+          {checkout.orders.length > 0 && (
+            <div className="mt-6 space-y-3">
+              {checkout.orders.map((order) => {
+                const storeName =
+                  typeof order.store === "object" && order.store
+                    ? order.store.name
+                    : "Partner Store";
+                return (
+                  <div
+                    key={order.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-base-300 bg-base-200/60 p-4 text-sm"
+                  >
+                    <div>
+                      <p className="font-mono font-bold text-base-content">
+                        {order.orderNumber}
+                      </p>
+                      <p className="text-xs text-base-content/70">
+                        Store: {storeName} • {order.items.length} item(s)
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-extrabold text-primary">
+                        {formatPrice(order.totalAmount)}
+                      </p>
+                      <span className="badge badge-warning badge-xs font-semibold">
+                        {order.orderStatus} • unpaid (COD)
+                      </span>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="font-extrabold text-primary">
-                      {formatPrice(order.totalAmount)}
-                    </p>
-                    <span className="badge badge-warning badge-xs font-semibold">
-                      {order.orderStatus} • {order.paymentStatus}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
 
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -167,7 +235,7 @@ export default function CustomerCheckoutPage() {
     );
   }
 
-  if (cart.items.length === 0) {
+  if (cart.items.length === 0 && !pendingPaymentOrderGroup) {
     return (
       <div className="space-y-6">
         <h1 className="text-2xl font-extrabold tracking-tight">Checkout</h1>
@@ -191,18 +259,16 @@ export default function CustomerCheckoutPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight">
-          Multi-Store Checkout
+          Multi-Store Checkout &amp; Payment
         </h1>
         <p className="text-sm text-base-content/70">
-          Enter your delivery details. Items from {summary.storeCount}{" "}
-          {summary.storeCount === 1 ? "store" : "stores"} will create{" "}
-          {summary.storeCount}{" "}
-          {summary.storeCount === 1 ? "store order" : "separate store orders"}{" "}
-          linked under one checkout group.
+          {pendingPaymentOrderGroup
+            ? `Your order group (${pendingPaymentOrderGroup}) is created and awaiting payment selection.`
+            : `Items from ${summary.storeCount} ${summary.storeCount === 1 ? "store" : "stores"} will create ${summary.storeCount} ${summary.storeCount === 1 ? "order" : "store orders"} under one checkout group.`}
         </p>
       </div>
 
-      {summary.hasUnavailableItems && (
+      {summary.hasUnavailableItems && !pendingPaymentOrderGroup && (
         <div role="alert" className="alert alert-warning text-sm">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>
@@ -218,17 +284,31 @@ export default function CustomerCheckoutPage() {
       {checkoutError && (
         <div role="alert" className="alert alert-error text-sm">
           <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>{checkoutError}</span>
+          <div className="flex flex-col gap-1">
+            <span>{checkoutError}</span>
+            {pendingPaymentOrderGroup && (
+              <span className="text-xs">
+                Your orders ({pendingPaymentOrderGroup}) are saved as unpaid. You
+                can retry SSLCommerz, switch to COD below, or manage them in{" "}
+                <Link
+                  href="/dashboard/customer/orders"
+                  className="link font-bold"
+                >
+                  My Orders
+                </Link>
+                .
+              </span>
+            )}
+          </div>
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Delivery Form */}
         <form
           onSubmit={handleSubmit}
           className="card border border-base-300 bg-base-100 p-6 shadow-xs sm:p-8 lg:col-span-7"
         >
-          <h2 className="mb-5 text-lg font-bold">Delivery Address Form</h2>
+          <h2 className="mb-5 text-lg font-bold">1. Delivery Information</h2>
 
           <div className="space-y-4">
             <label className="form-control w-full">
@@ -244,6 +324,7 @@ export default function CustomerCheckoutPage() {
                   required
                   minLength={2}
                   maxLength={100}
+                  disabled={Boolean(pendingPaymentOrderGroup)}
                   value={recipientName}
                   onChange={(e) => setRecipientName(e.target.value)}
                   className="grow"
@@ -264,6 +345,7 @@ export default function CustomerCheckoutPage() {
                   required
                   minLength={6}
                   maxLength={25}
+                  disabled={Boolean(pendingPaymentOrderGroup)}
                   placeholder="+880 1700-000000"
                   value={contactNumber}
                   onChange={(e) => setContactNumber(e.target.value)}
@@ -285,6 +367,7 @@ export default function CustomerCheckoutPage() {
                   required
                   minLength={8}
                   maxLength={400}
+                  disabled={Boolean(pendingPaymentOrderGroup)}
                   placeholder="House, Road, Block/Area, City..."
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
@@ -302,6 +385,7 @@ export default function CustomerCheckoutPage() {
               <input
                 type="text"
                 maxLength={300}
+                disabled={Boolean(pendingPaymentOrderGroup)}
                 placeholder="Call upon arrival, leave at reception, etc."
                 value={deliveryNotes}
                 onChange={(e) => setDeliveryNotes(e.target.value)}
@@ -309,24 +393,85 @@ export default function CustomerCheckoutPage() {
               />
             </label>
 
-            <div className="rounded-xl border border-base-300 bg-base-200/60 p-3.5 text-xs text-base-content/75">
-              Orders are created with status <strong>Pending</strong> and
-              payment <strong>Unpaid</strong>. Cash on Delivery / SSLCommerz /
-              Stripe payment confirmation will be wired in Step 7.
+            {/* Payment Method Selection */}
+            <div className="pt-4">
+              <h2 className="mb-3 text-lg font-bold">2. Payment Method</h2>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label
+                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${
+                    paymentMethod === "sslcommerz"
+                      ? "border-primary bg-primary/5"
+                      : "border-base-300 bg-base-100"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="sslcommerz"
+                    checked={paymentMethod === "sslcommerz"}
+                    onChange={() => setPaymentMethod("sslcommerz")}
+                    className="radio radio-primary radio-sm mt-0.5"
+                  />
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+                      <CreditCard className="h-4 w-4 text-primary" />
+                      SSLCommerz Online
+                    </span>
+                    <p className="mt-1 text-xs text-base-content/70">
+                      Redirects to SSLCommerz hosted checkout (Cards, Mobile
+                      Banking, Net Banking).
+                    </p>
+                  </div>
+                </label>
+
+                <label
+                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${
+                    paymentMethod === "cod"
+                      ? "border-primary bg-primary/5"
+                      : "border-base-300 bg-base-100"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="cod"
+                    checked={paymentMethod === "cod"}
+                    onChange={() => setPaymentMethod("cod")}
+                    className="radio radio-primary radio-sm mt-0.5"
+                  />
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+                      <Banknote className="h-4 w-4 text-primary" />
+                      Cash on Delivery (COD)
+                    </span>
+                    <p className="mt-1 text-xs text-base-content/70">
+                      Pay cash at delivery. Orders stay unpaid until cash is
+                      collected.
+                    </p>
+                  </div>
+                </label>
+              </div>
             </div>
 
             <button
               type="submit"
-              disabled={submitting || summary.hasUnavailableItems}
-              className="btn btn-primary w-full"
+              disabled={
+                submitting ||
+                (!pendingPaymentOrderGroup && summary.hasUnavailableItems)
+              }
+              className="btn btn-primary mt-2 w-full"
             >
               {submitting ? (
                 <>
                   <span className="loading loading-spinner loading-sm" />
-                  Placing Store Order(s)...
+                  {paymentMethod === "sslcommerz"
+                    ? "Initiating SSLCommerz Payment..."
+                    : "Confirming COD Order..."}
                 </>
+              ) : paymentMethod === "sslcommerz" ? (
+                `Pay Now with SSLCommerz${!pendingPaymentOrderGroup ? ` (${formatPrice(summary.totalPayable)})` : ""}`
               ) : (
-                `Place Order (${formatPrice(summary.totalPayable)})`
+                `Confirm Cash on Delivery${!pendingPaymentOrderGroup ? ` (${formatPrice(summary.totalPayable)})` : ""}`
               )}
             </button>
           </div>
@@ -392,14 +537,20 @@ export default function CustomerCheckoutPage() {
             </div>
           ))}
 
-          <div className="card border border-primary/30 bg-base-100 p-5 shadow-xs">
-            <div className="flex items-center justify-between text-base font-extrabold">
-              <span>Combined Checkout Total</span>
-              <span className="text-primary">
-                {formatPrice(summary.totalPayable)}
-              </span>
+          {!pendingPaymentOrderGroup && (
+            <div className="card border border-primary/30 bg-base-100 p-5 shadow-xs">
+              <div className="flex items-center justify-between text-base font-extrabold">
+                <span>Combined Checkout Total</span>
+                <span className="text-primary">
+                  {formatPrice(summary.totalPayable)}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-base-content/65">
+                Selected method:{" "}
+                <strong className="uppercase">{paymentMethod}</strong>
+              </p>
             </div>
-          </div>
+          )}
         </aside>
       </div>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, Search } from "lucide-react";
+import { CreditCard, Info, Search } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { EmptyState, ErrorState } from "@/components/ui/StateFeedback";
 import { fetchAdminTransactions } from "@/services/adminService";
@@ -10,7 +10,7 @@ import { formatPrice } from "@/utilities/format";
 
 export default function AdminTransactionsPage() {
   const [transactions, setTransactions] = useState<AdminTransaction[]>([]);
-  const [moduleReady, setModuleReady] = useState(false);
+  const [moduleReady, setModuleReady] = useState(true);
   const [pagination, setPagination] = useState<AdminPagination>({
     currentPage: 1,
     totalPages: 0,
@@ -20,6 +20,7 @@ export default function AdminTransactionsPage() {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [methodFilter, setMethodFilter] = useState("all");
   const [page, setPage] = useState(1);
 
   const [loading, setLoading] = useState(true);
@@ -39,13 +40,14 @@ export default function AdminTransactionsPage() {
         const res = await fetchAdminTransactions({
           search,
           status: statusFilter,
+          method: methodFilter,
           page,
           limit: 10,
         });
 
         if (active) {
           setTransactions(res.data?.transactions ?? []);
-          setModuleReady(Boolean(res.data?.moduleReady));
+          setModuleReady(res.data?.moduleReady ?? true);
           setPagination(
             res.data?.pagination ?? {
               currentPage: page,
@@ -75,7 +77,7 @@ export default function AdminTransactionsPage() {
     return () => {
       active = false;
     };
-  }, [search, statusFilter, page, reloadTick]);
+  }, [search, statusFilter, methodFilter, page, reloadTick]);
 
   return (
     <div className="space-y-6">
@@ -84,18 +86,26 @@ export default function AdminTransactionsPage() {
           Payment Transactions
         </h1>
         <p className="text-sm text-base-content/70">
-          Monitor platform payment records across Cash on Delivery and online
-          payment gateways.
+          Read-only audit ledger across SSLCommerz and Cash on Delivery checkout
+          groups.
         </p>
       </div>
 
+      <div className="alert alert-info text-xs">
+        <Info className="h-4 w-4 shrink-0" />
+        <span>
+          Transactions reflect verified backend Payment records. Automated
+          provider refunds are not enabled in this configuration.
+        </span>
+      </div>
+
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-base-300 bg-base-100 p-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-2xl border border-base-300 bg-base-100 p-4 md:flex-row md:items-center">
         <label className="input input-bordered flex flex-1 items-center gap-2">
           <Search className="h-4 w-4 text-base-content/50" />
           <input
             type="search"
-            placeholder="Search by transaction ID or order number..."
+            placeholder="Search by transaction ID or checkout group..."
             value={search}
             onChange={(e) => {
               setPage(1);
@@ -106,20 +116,35 @@ export default function AdminTransactionsPage() {
         </label>
 
         <select
+          aria-label="Filter transactions by payment method"
+          value={methodFilter}
+          onChange={(e) => {
+            setPage(1);
+            setMethodFilter(e.target.value);
+          }}
+          className="select select-bordered w-full md:w-44"
+        >
+          <option value="all">All Methods</option>
+          <option value="sslcommerz">SSLCommerz</option>
+          <option value="cod">Cash on Delivery</option>
+        </select>
+
+        <select
           aria-label="Filter transactions by payment status"
           value={statusFilter}
           onChange={(e) => {
             setPage(1);
             setStatusFilter(e.target.value);
           }}
-          className="select select-bordered w-full sm:w-48"
+          className="select select-bordered w-full md:w-44"
         >
           <option value="all">All Statuses</option>
           <option value="paid">Paid</option>
-          <option value="unpaid">Unpaid</option>
-          <option value="pending">Pending</option>
+          <option value="pending">Pending (COD)</option>
+          <option value="initiated">Initiated</option>
           <option value="failed">Failed</option>
           <option value="cancelled">Cancelled</option>
+          <option value="refunded">Refunded</option>
         </select>
       </div>
 
@@ -136,22 +161,20 @@ export default function AdminTransactionsPage() {
           onRetry={refresh}
         />
       ) : !moduleReady ? (
-        <div className="rounded-3xl border border-base-300 bg-base-100 p-8">
-          <EmptyState
-            title="Awaiting Order & Payment Models"
-            description="No payment transactions are shown yet because the Order and Payment models will be connected in the upcoming Checkout & Payment phase."
-            action={
-              <span className="badge badge-info badge-soft gap-1.5 px-3 py-3 text-xs font-semibold">
-                <CreditCard className="h-3.5 w-3.5" />
-                Live transaction pipeline ready
-              </span>
-            }
-          />
-        </div>
+        <EmptyState
+          title="Payment module unavailable"
+          description="Connect the backend Payment service to view transactions."
+          action={
+            <span className="badge badge-info badge-soft gap-1.5 px-3 py-3 text-xs font-semibold">
+              <CreditCard className="h-3.5 w-3.5" />
+              Payment pipeline
+            </span>
+          }
+        />
       ) : transactions.length === 0 ? (
         <EmptyState
           title="No payment transactions available"
-          description="Matching transaction records will appear here once customers complete checkout."
+          description="Matching transaction records will appear here once customers initiate SSLCommerz or confirm COD."
         />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-base-300 bg-base-100 shadow-xs">
@@ -159,11 +182,12 @@ export default function AdminTransactionsPage() {
             <thead>
               <tr>
                 <th>Transaction ID</th>
-                <th>Order Number</th>
+                <th>Checkout Group</th>
                 <th>Customer</th>
+                <th>Method</th>
                 <th>Amount</th>
-                <th>Payment Status</th>
-                <th>Payment Date</th>
+                <th>Status</th>
+                <th>Date</th>
               </tr>
             </thead>
             <tbody>
@@ -172,29 +196,49 @@ export default function AdminTransactionsPage() {
                   <td className="font-mono text-xs font-semibold">
                     {tx.transactionId}
                   </td>
-                  <td className="font-medium">{tx.orderNumber}</td>
+                  <td>
+                    <div className="font-mono text-xs">
+                      {tx.checkoutGroupId}
+                    </div>
+                    {tx.orderNumbers.length > 0 && (
+                      <div className="text-[11px] text-base-content/60">
+                        {tx.orderNumbers.join(", ")}
+                      </div>
+                    )}
+                  </td>
                   <td>
                     <div className="font-medium">{tx.customerName}</div>
                     <div className="text-xs text-base-content/60">
                       {tx.customerEmail}
                     </div>
                   </td>
-                  <td className="font-bold">{formatPrice(tx.amount)}</td>
+                  <td>
+                    <span className="badge badge-sm badge-ghost uppercase font-semibold">
+                      {tx.paymentMethod}
+                    </span>
+                  </td>
+                  <td className="font-bold">
+                    {formatPrice(tx.amount)}{" "}
+                    <span className="text-xs font-normal text-base-content/60">
+                      {tx.currency}
+                    </span>
+                  </td>
                   <td>
                     <span
                       className={`badge badge-sm font-semibold capitalize ${
-                        tx.status === "paid"
+                        tx.paymentStatus === "paid"
                           ? "badge-success"
-                          : tx.status === "failed" || tx.status === "cancelled"
+                          : tx.paymentStatus === "failed" ||
+                              tx.paymentStatus === "cancelled"
                             ? "badge-error"
                             : "badge-warning"
                       }`}
                     >
-                      {tx.status}
+                      {tx.paymentStatus}
                     </span>
                   </td>
                   <td className="text-xs text-base-content/70">
-                    {new Date(tx.paidAt).toLocaleString()}
+                    {new Date(tx.paidAt || tx.createdAt).toLocaleString()}
                   </td>
                 </tr>
               ))}

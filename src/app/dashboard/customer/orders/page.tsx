@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Layers, Search, XCircle } from "lucide-react";
+import { CreditCard, Eye, Layers, Search, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { OrderStatusBadge } from "@/components/dashboard/OrderStatusBadge";
@@ -13,6 +13,10 @@ import {
   fetchCustomerOrderById,
   fetchCustomerOrders,
 } from "@/services/customerService";
+import {
+  initiateSslcommerzRequest,
+  selectCodRequest,
+} from "@/services/paymentService";
 import type { OrderDTO, SiblingOrderSummary } from "@/types/customer";
 import { formatPrice } from "@/utilities/format";
 
@@ -43,6 +47,42 @@ export default function CustomerOrdersPage() {
   // Cancel confirmation
   const [cancelTarget, setCancelTarget] = useState<OrderDTO | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [paymentActionBusy, setPaymentActionBusy] = useState(false);
+
+  const handlePayWithSslcommerz = async (checkoutGroupId: string) => {
+    setPaymentActionBusy(true);
+    try {
+      const res = await initiateSslcommerzRequest(checkoutGroupId);
+      if (res.data?.gatewayPageURL) {
+        window.location.assign(res.data.gatewayPageURL);
+      }
+    } catch (err) {
+      showToast(
+        err instanceof ApiClientError
+          ? err.message
+          : "Could not start SSLCommerz payment.",
+        "error"
+      );
+      setPaymentActionBusy(false);
+    }
+  };
+
+  const handleSelectCod = async (checkoutGroupId: string) => {
+    setPaymentActionBusy(true);
+    try {
+      await selectCodRequest(checkoutGroupId);
+      showToast("Payment method set to Cash on Delivery (COD).", "success");
+      setDetailOrder(null);
+      refresh();
+    } catch (err) {
+      showToast(
+        err instanceof ApiClientError ? err.message : "Could not select COD.",
+        "error"
+      );
+    } finally {
+      setPaymentActionBusy(false);
+    }
+  };
 
   const refresh = useCallback(() => {
     setReloadTick((t) => t + 1);
@@ -248,9 +288,22 @@ export default function CustomerOrdersPage() {
                       {formatPrice(order.totalAmount)}
                     </td>
                     <td>
-                      <span className="badge badge-sm badge-ghost capitalize">
-                        {order.paymentStatus}
-                      </span>
+                      <div className="flex flex-col gap-1">
+                        <span
+                          className={`badge badge-sm font-semibold capitalize ${
+                            order.paymentStatus === "paid"
+                              ? "badge-success"
+                              : "badge-ghost"
+                          }`}
+                        >
+                          {order.paymentStatus}
+                        </span>
+                        <span className="text-[11px] uppercase text-base-content/60">
+                          {order.paymentMethod === "unselected"
+                            ? "Unpaid"
+                            : order.paymentMethod}
+                        </span>
+                      </div>
                     </td>
                     <td>
                       <OrderStatusBadge status={order.orderStatus} />
@@ -368,6 +421,30 @@ export default function CustomerOrdersPage() {
                 ))}
               </div>
 
+              {/* Payment Metadata */}
+              <div className="grid grid-cols-1 gap-2 rounded-xl border border-base-300 bg-base-200/40 p-3.5 text-xs sm:grid-cols-3">
+                <div>
+                  <span className="text-base-content/60">Payment Method</span>
+                  <p className="font-bold uppercase">
+                    {detailOrder.paymentMethod === "unselected"
+                      ? "Not Selected"
+                      : detailOrder.paymentMethod}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-base-content/60">Payment Status</span>
+                  <p className="font-bold capitalize">
+                    {detailOrder.paymentStatus}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-base-content/60">Transaction ID</span>
+                  <p className="font-mono font-semibold">
+                    {detailOrder.transactionId || "—"}
+                  </p>
+                </div>
+              </div>
+
               {/* Totals */}
               <dl className="space-y-1 text-sm">
                 <div className="flex justify-between text-base-content/70">
@@ -420,7 +497,37 @@ export default function CustomerOrdersPage() {
               )}
             </div>
 
-            <div className="modal-action">
+            <div className="modal-action flex-wrap">
+              {detailOrder.paymentStatus !== "paid" &&
+                detailOrder.orderStatus !== "cancelled" && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={paymentActionBusy}
+                      onClick={() =>
+                        void handlePayWithSslcommerz(
+                          detailOrder.checkoutGroupId
+                        )
+                      }
+                      className="btn btn-primary btn-sm gap-1.5"
+                    >
+                      <CreditCard className="h-4 w-4" />
+                      Pay with SSLCommerz
+                    </button>
+                    {detailOrder.paymentMethod !== "cod" && (
+                      <button
+                        type="button"
+                        disabled={paymentActionBusy}
+                        onClick={() =>
+                          void handleSelectCod(detailOrder.checkoutGroupId)
+                        }
+                        className="btn btn-outline btn-sm border-base-300"
+                      >
+                        Select COD
+                      </button>
+                    )}
+                  </>
+                )}
               <button
                 type="button"
                 onClick={() => setDetailOrder(null)}

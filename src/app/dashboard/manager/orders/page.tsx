@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, Eye, Search } from "lucide-react";
+import { Banknote, ClipboardList, Eye, Search } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { OrderStatusBadge } from "@/components/dashboard/OrderStatusBadge";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -8,6 +8,7 @@ import { EmptyState, ErrorState } from "@/components/ui/StateFeedback";
 import { useToast } from "@/providers/ToastProvider";
 import { ApiClientError } from "@/services/apiClient";
 import {
+  confirmManagerCodCollectedRequest,
   fetchManagerOrders,
   updateManagerOrderStatusRequest,
 } from "@/services/managerService";
@@ -56,6 +57,8 @@ export default function ManagerOrdersPage() {
 
   const [detailOrder, setDetailOrder] = useState<ManagerOrder | null>(null);
   const [pendingCancel, setPendingCancel] = useState<ManagerOrder | null>(null);
+  const [pendingCodConfirm, setPendingCodConfirm] =
+    useState<ManagerOrder | null>(null);
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
@@ -129,6 +132,28 @@ export default function ManagerOrdersPage() {
         err instanceof ApiClientError
           ? err.message
           : "Failed to update order status.",
+        "error"
+      );
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  };
+
+  const confirmCodCollected = async (order: ManagerOrder) => {
+    setUpdatingOrderId(order.id);
+    try {
+      await confirmManagerCodCollectedRequest(order.id);
+      showToast(
+        `Confirmed COD cash collection for order ${order.orderNumber}.`,
+        "success"
+      );
+      setPendingCodConfirm(null);
+      refresh();
+    } catch (err) {
+      showToast(
+        err instanceof ApiClientError
+          ? err.message
+          : "Failed to confirm COD collection.",
         "error"
       );
     } finally {
@@ -258,9 +283,22 @@ export default function ManagerOrdersPage() {
                       {formatPrice(order.totalAmount)}
                     </td>
                     <td>
-                      <span className="badge badge-sm badge-ghost capitalize">
-                        {order.paymentStatus}
-                      </span>
+                      <div className="flex flex-col gap-1">
+                        <span
+                          className={`badge badge-sm font-semibold capitalize ${
+                            order.paymentStatus === "paid"
+                              ? "badge-success"
+                              : "badge-ghost"
+                          }`}
+                        >
+                          {order.paymentStatus}
+                        </span>
+                        <span className="text-[11px] uppercase text-base-content/60">
+                          {order.paymentMethod === "unselected"
+                            ? "Unpaid"
+                            : order.paymentMethod}
+                        </span>
+                      </div>
                     </td>
                     <td>
                       <OrderStatusBadge status={order.orderStatus} />
@@ -275,6 +313,20 @@ export default function ManagerOrdersPage() {
                           <Eye className="h-3.5 w-3.5" />
                           View
                         </button>
+
+                        {order.paymentMethod === "cod" &&
+                          order.orderStatus === "delivered" &&
+                          order.paymentStatus === "unpaid" && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => setPendingCodConfirm(order)}
+                              className="btn btn-success btn-xs gap-1"
+                            >
+                              <Banknote className="h-3.5 w-3.5" />
+                              Confirm Cash Collected
+                            </button>
+                          )}
 
                         {transitions.map((opt) => (
                           <button
@@ -419,6 +471,25 @@ export default function ManagerOrdersPage() {
         onConfirm={() => {
           if (pendingCancel) {
             void applyStatusTransition(pendingCancel, "cancelled");
+          }
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingCodConfirm)}
+        title="Confirm Cash on Delivery Collected?"
+        description={
+          pendingCodConfirm
+            ? `Confirm that cash (${formatPrice(pendingCodConfirm.totalAmount)}) has been collected for delivered COD order ${pendingCodConfirm.orderNumber}.`
+            : ""
+        }
+        confirmLabel="Confirm Cash Collected"
+        confirmVariant="primary"
+        loading={Boolean(updatingOrderId)}
+        onCancel={() => setPendingCodConfirm(null)}
+        onConfirm={() => {
+          if (pendingCodConfirm) {
+            void confirmCodCollected(pendingCodConfirm);
           }
         }}
       />
