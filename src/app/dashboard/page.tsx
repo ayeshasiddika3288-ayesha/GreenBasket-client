@@ -1,7 +1,8 @@
 "use client";
 
 import { ShieldCheck } from "lucide-react";
-import { Suspense } from "react";
+import { useRouter } from "next/navigation";
+import { Suspense, useEffect } from "react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
@@ -10,6 +11,13 @@ import { formatRoleLabel } from "@/utilities/auth";
 
 function DashboardFoundationContent() {
   const { user } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (user?.role === "admin") {
+      router.replace("/dashboard/admin");
+    }
+  }, [user, router]);
 
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">

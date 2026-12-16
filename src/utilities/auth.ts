@@ -3,7 +3,7 @@ import type { UserRole } from "@/types/auth";
 export function getDashboardRouteByRole(role?: UserRole | null): string {
   switch (role) {
     case "admin":
-      return "/dashboard?view=admin";
+      return "/dashboard/admin";
     case "store_manager":
       return "/dashboard?view=manager";
     case "customer":
