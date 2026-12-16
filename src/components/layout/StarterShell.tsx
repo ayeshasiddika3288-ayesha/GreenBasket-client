@@ -1,14 +1,16 @@
 "use client";
 
 import {
-  Leaf,
   ShieldCheck,
-  ShoppingBasket,
   Sparkles,
   Store,
   Truck,
 } from "lucide-react";
 import { motion } from "motion/react";
+import Link from "next/link";
+import { Navbar } from "@/components/layout/Navbar";
+import { useAuth } from "@/providers/AuthProvider";
+import { getDashboardRouteByRole } from "@/utilities/auth";
 
 const PILLARS = [
   {
@@ -26,7 +28,7 @@ const PILLARS = [
   {
     title: "Secure & Role-Scoped",
     description:
-      "Built for dedicated Customer, Store Manager, and Admin workflows with strict data isolation.",
+      "JWT HttpOnly authentication and strict role isolation for Customers, Store Managers, and Admins.",
     icon: ShieldCheck,
   },
   {
@@ -38,31 +40,12 @@ const PILLARS = [
 ] as const;
 
 export function StarterShell() {
+  const { user, isAuthenticated } = useAuth();
+
   return (
     <div className="min-h-screen flex flex-col bg-base-200 text-base-content">
-      {/* Starter Header */}
-      <header className="sticky top-0 z-30 border-b border-base-300 bg-base-100/90 backdrop-blur">
-        <div className="navbar mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex-1">
-            <span className="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight text-base-content">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-content shadow-sm">
-                <ShoppingBasket className="h-5 w-5" />
-              </span>
-              <span>
-                Green<span className="text-primary">Basket</span>
-              </span>
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="badge badge-outline badge-primary gap-1.5 font-medium">
-              <Leaf className="h-3.5 w-3.5" />
-              Foundation Ready
-            </span>
-          </div>
-        </div>
-      </header>
+      <Navbar />
 
-      {/* Starter Main Content */}
       <main className="flex-1">
         <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
           <motion.div
@@ -79,18 +62,31 @@ export function StarterShell() {
                 Fresh groceries, organized stores, and reliable doorstep delivery.
               </h1>
               <p className="text-base leading-relaxed text-base-content/75 sm:text-lg">
-                GreenBasket is initialized with a modular Next.js App Router
-                frontend and an Express ES Modules backend foundation. Feature
-                modules for authentication, store catalogs, carts, payments, and
-                AI assistance will plug cleanly into this architecture.
+                GreenBasket is powered by a modular Next.js App Router frontend
+                and an Express ES Modules API with MongoDB Atlas, role-based
+                security, and HttpOnly JWT session management.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <span className="btn btn-primary pointer-events-none">
-                  Architecture Verified
-                </span>
-                <span className="btn btn-outline border-base-300 text-base-content/80 pointer-events-none">
-                  Next.js + Tailwind + DaisyUI
-                </span>
+                {isAuthenticated && user ? (
+                  <Link
+                    href={getDashboardRouteByRole(user.role)}
+                    className="btn btn-primary"
+                  >
+                    Go to Dashboard
+                  </Link>
+                ) : (
+                  <>
+                    <Link href="/register" className="btn btn-primary">
+                      Create Account
+                    </Link>
+                    <Link
+                      href="/login"
+                      className="btn btn-outline border-base-300 text-base-content"
+                    >
+                      Sign In
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </motion.div>
@@ -128,13 +124,12 @@ export function StarterShell() {
         </section>
       </main>
 
-      {/* Starter Footer */}
       <footer className="border-t border-base-300 bg-base-100">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-sm text-base-content/70 sm:flex-row sm:px-6">
           <p className="font-medium text-base-content">
             GreenBasket Marketplace
           </p>
-          <p>Step 1 Setup &amp; Modular Architecture</p>
+          <p>Authentication &amp; Database Security Foundation</p>
         </div>
       </footer>
     </div>

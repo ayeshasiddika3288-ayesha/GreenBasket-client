@@ -2,11 +2,17 @@ import { publicEnv } from "@/utilities/env";
 
 export class ApiClientError extends Error {
   status: number;
+  details?: Array<{ path: string; message: string }>;
 
-  constructor(message: string, status: number) {
+  constructor(
+    message: string,
+    status: number,
+    details?: Array<{ path: string; message: string }>
+  ) {
     super(message);
     this.name = "ApiClientError";
     this.status = status;
+    this.details = details;
   }
 }
 
@@ -18,6 +24,7 @@ export async function apiRequest<T>(
   const url = `${publicEnv.apiUrl}${normalizedEndpoint}`;
 
   const response = await fetch(url, {
+    credentials: "include",
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -30,7 +37,8 @@ export async function apiRequest<T>(
   if (!response.ok) {
     throw new ApiClientError(
       data?.message || `Request failed with status ${response.status}`,
-      response.status
+      response.status,
+      data?.details
     );
   }
 
