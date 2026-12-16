@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { useAuth } from "@/providers/AuthProvider";
 import { ApiClientError } from "@/services/apiClient";
@@ -189,6 +190,7 @@ export default function LoginPage() {
       >
         <LoginFormContent />
       </Suspense>
+      <Footer />
     </div>
   );
 }

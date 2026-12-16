@@ -5,34 +5,61 @@ import {
   LogOut,
   Menu,
   ShoppingBasket,
+  ShoppingCart,
   User as UserIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
 import { useAuth } from "@/providers/AuthProvider";
+import { useToast } from "@/providers/ToastProvider";
 import { formatRoleLabel, getDashboardRouteByRole } from "@/utilities/auth";
 
-export function Navbar() {
+function NavbarInner() {
   const { user, isLoading, isAuthenticated, logout } = useAuth();
+  const { showToast } = useToast();
   const router = useRouter();
+  const pathname = usePathname();
   const [loggingOut, setLoggingOut] = useState(false);
+
+  // Cart persistence will be connected in the Cart & Checkout phase.
+  const cartCount = 0;
 
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
       await logout();
+      showToast("You have been logged out.", "success");
       router.push("/login");
     } finally {
       setLoggingOut(false);
     }
   };
 
+  const handleCartClick = () => {
+    if (!isAuthenticated) {
+      showToast("Log in to access your GreenBasket cart.", "info");
+      router.push(`/login?redirect=${encodeURIComponent(pathname || "/shop")}`);
+      return;
+    }
+    showToast(
+      "Your cart currently has 0 items. Cart management will open in the next phase.",
+      "info"
+    );
+  };
+
   const dashboardHref = getDashboardRouteByRole(user?.role);
+
+  const navLinkClass = (href: string) =>
+    `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+      pathname === href
+        ? "bg-primary/10 text-primary font-semibold"
+        : "text-base-content/80 hover:bg-base-200 hover:text-base-content"
+    }`;
 
   return (
     <header className="sticky top-0 z-30 border-b border-base-300 bg-base-100/95 backdrop-blur">
-      <div className="navbar mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="navbar mx-auto max-w-7xl px-4 sm:px-6">
         <div className="navbar-start gap-2">
           <div className="dropdown lg:hidden">
             <button
@@ -49,6 +76,9 @@ export function Navbar() {
             >
               <li>
                 <Link href="/">Home</Link>
+              </li>
+              <li>
+                <Link href="/shop">Shop</Link>
               </li>
               {isAuthenticated ? (
                 <>
@@ -92,20 +122,36 @@ export function Navbar() {
           </Link>
         </div>
 
-        <nav className="navbar-center hidden lg:flex">
-          <ul className="menu menu-horizontal gap-1 px-1 font-medium">
-            <li>
-              <Link href="/">Home</Link>
-            </li>
-            {isAuthenticated && (
-              <li>
-                <Link href={dashboardHref}>Dashboard</Link>
-              </li>
-            )}
-          </ul>
+        <nav
+          aria-label="Main navigation"
+          className="navbar-center hidden items-center gap-1 lg:flex"
+        >
+          <Link href="/" className={navLinkClass("/")}>
+            Home
+          </Link>
+          <Link href="/shop" className={navLinkClass("/shop")}>
+            Shop
+          </Link>
+          {isAuthenticated && (
+            <Link href={dashboardHref} className={navLinkClass("/dashboard")}>
+              Dashboard
+            </Link>
+          )}
         </nav>
 
-        <div className="navbar-end gap-2">
+        <div className="navbar-end gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={handleCartClick}
+            aria-label={`Shopping cart with ${cartCount} items`}
+            className="btn btn-ghost btn-circle relative"
+          >
+            <ShoppingCart className="h-5 w-5 text-base-content" />
+            <span className="badge badge-primary badge-xs absolute -top-0.5 -right-0.5 h-5 min-w-5 font-bold">
+              {cartCount}
+            </span>
+          </button>
+
           {isLoading ? (
             <span className="loading loading-spinner loading-sm text-primary" />
           ) : isAuthenticated && user ? (
@@ -169,5 +215,17 @@ export function Navbar() {
         </div>
       </div>
     </header>
+  );
+}
+
+export function Navbar() {
+  return (
+    <Suspense
+      fallback={
+        <header className="sticky top-0 z-30 h-16 border-b border-base-300 bg-base-100/95" />
+      }
+    >
+      <NavbarInner />
+    </Suspense>
   );
 }

@@ -3,6 +3,7 @@
 import { ShieldCheck } from "lucide-react";
 import { Suspense } from "react";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { useAuth } from "@/providers/AuthProvider";
 import { formatRoleLabel } from "@/utilities/auth";
@@ -73,6 +74,7 @@ export default function DashboardFoundationPage() {
           <DashboardFoundationContent />
         </ProtectedRoute>
       </Suspense>
+      <Footer />
     </div>
   );
 }
