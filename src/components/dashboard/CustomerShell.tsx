@@ -9,6 +9,7 @@ import {
   Menu,
   ShoppingBasket,
   ShoppingCart,
+  Sparkles,
   User as UserIcon,
   X,
 } from "lucide-react";
@@ -44,6 +45,11 @@ const CUSTOMER_NAV_ITEMS = [
     label: "My Profile",
     href: "/dashboard/customer/profile",
     icon: UserIcon,
+  },
+  {
+    label: "AI Assistant",
+    href: "/assistant",
+    icon: Sparkles,
   },
 ] as const;
 

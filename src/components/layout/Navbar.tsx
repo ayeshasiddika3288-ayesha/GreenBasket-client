@@ -6,6 +6,7 @@ import {
   Menu,
   ShoppingBasket,
   ShoppingCart,
+  Sparkles,
   User as UserIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -83,6 +84,9 @@ function NavbarInner() {
               <li>
                 <Link href="/shop">Shop</Link>
               </li>
+              <li>
+                <Link href="/assistant">AI Assistant</Link>
+              </li>
               {isAuthenticated ? (
                 <>
                   <li>
@@ -134,6 +138,13 @@ function NavbarInner() {
           </Link>
           <Link href="/shop" className={navLinkClass("/shop")}>
             Shop
+          </Link>
+          <Link
+            href="/assistant"
+            className={`${navLinkClass("/assistant")} inline-flex items-center gap-1.5`}
+          >
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            AI Assistant
           </Link>
           {isAuthenticated && (
             <Link href={dashboardHref} className={navLinkClass("/dashboard")}>

@@ -142,6 +142,14 @@ export function Footer() {
                   Partner Stores
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/assistant"
+                  className="transition-colors hover:text-white"
+                >
+                  AI Grocery Assistant
+                </Link>
+              </li>
             </ul>
           </div>
 
