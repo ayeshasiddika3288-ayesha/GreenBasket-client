@@ -16,6 +16,8 @@ function DashboardFoundationContent() {
   useEffect(() => {
     if (user?.role === "admin") {
       router.replace("/dashboard/admin");
+    } else if (user?.role === "store_manager") {
+      router.replace("/dashboard/manager");
     }
   }, [user, router]);
 
