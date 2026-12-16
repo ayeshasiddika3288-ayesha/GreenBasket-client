@@ -12,18 +12,17 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useAuth } from "@/providers/AuthProvider";
+import { useCart } from "@/providers/CartProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { formatRoleLabel, getDashboardRouteByRole } from "@/utilities/auth";
 
 function NavbarInner() {
   const { user, isLoading, isAuthenticated, logout } = useAuth();
+  const { cartCount } = useCart();
   const { showToast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
   const [loggingOut, setLoggingOut] = useState(false);
-
-  // Cart persistence will be connected in the Cart & Checkout phase.
-  const cartCount = 0;
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -39,13 +38,17 @@ function NavbarInner() {
   const handleCartClick = () => {
     if (!isAuthenticated) {
       showToast("Log in to access your GreenBasket cart.", "info");
-      router.push(`/login?redirect=${encodeURIComponent(pathname || "/shop")}`);
+      router.push(`/login?redirect=${encodeURIComponent("/dashboard/customer/cart")}`);
       return;
     }
-    showToast(
-      "Your cart currently has 0 items. Cart management will open in the next phase.",
-      "info"
-    );
+    if (user?.role !== "customer") {
+      showToast(
+        "Shopping cart is available for Customer accounts.",
+        "info"
+      );
+      return;
+    }
+    router.push("/dashboard/customer/cart");
   };
 
   const dashboardHref = getDashboardRouteByRole(user?.role);

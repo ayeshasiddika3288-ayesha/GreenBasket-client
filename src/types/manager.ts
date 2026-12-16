@@ -5,6 +5,7 @@ import type {
   StoreAddress,
   StoreContact,
 } from "@/types/catalog";
+import type { OrderDTO, OrderStatus } from "@/types/customer";
 
 export type StockStatus = "in_stock" | "low_stock" | "out_of_stock";
 
@@ -54,23 +55,8 @@ export interface ManagerOverviewData {
   };
 }
 
-export type ManagerOrderStatus =
-  | "pending"
-  | "confirmed"
-  | "cancelled"
-  | "ready_for_delivery"
-  | "out_for_delivery"
-  | "delivered";
-
-export interface ManagerOrder {
-  id: string;
-  orderNumber: string;
-  customerName: string;
-  orderDate: string;
-  totalAmount: number;
-  paymentStatus: string;
-  status: ManagerOrderStatus;
-}
+export type ManagerOrderStatus = OrderStatus;
+export type ManagerOrder = OrderDTO;
 
 export interface ManagerProfile {
   id: string;

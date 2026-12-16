@@ -520,7 +520,7 @@ export function ShopMarketplace() {
                   <ProductCard
                     key={product.id}
                     product={product}
-                    showAddToCart={false}
+                    showAddToCart
                   />
                 ))}
               </div>

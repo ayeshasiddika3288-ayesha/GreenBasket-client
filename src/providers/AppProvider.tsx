@@ -3,6 +3,7 @@
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { AuthProvider } from "@/providers/AuthProvider";
+import { CartProvider } from "@/providers/CartProvider";
 import { ToastProvider } from "@/providers/ToastProvider";
 
 interface AppProviderProps {
@@ -13,7 +14,9 @@ export function AppProvider({ children }: AppProviderProps) {
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <CartProvider>{children}</CartProvider>
+        </AuthProvider>
       </ToastProvider>
     </MotionConfig>
   );

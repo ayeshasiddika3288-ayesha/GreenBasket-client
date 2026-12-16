@@ -3,10 +3,13 @@
 import { ShoppingCart, Store as StoreIcon } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { useAuth } from "@/providers/AuthProvider";
+import { useCart } from "@/providers/CartProvider";
 import { useToast } from "@/providers/ToastProvider";
+import { ApiClientError } from "@/services/apiClient";
 import type { Product } from "@/types/catalog";
 import { formatPrice } from "@/utilities/format";
 
@@ -19,27 +22,41 @@ export function ProductCard({
   product,
   showAddToCart = true,
 }: ProductCardProps) {
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const { addToCart } = useCart();
   const { showToast } = useToast();
   const router = useRouter();
-  const pathname = usePathname();
+  const [adding, setAdding] = useState(false);
 
-  const handleAddToCart = () => {
-    if (!product.inStock) return;
+  const handleAddToCart = async () => {
+    if (!product.inStock || adding) return;
 
     if (!isAuthenticated) {
       showToast("Please log in to add items to your cart.", "info");
-      const redirectTarget = encodeURIComponent(
-        pathname === "/shop" ? `/products/${product.id}` : `/products/${product.id}`
-      );
+      const redirectTarget = encodeURIComponent(`/products/${product.id}`);
       router.push(`/login?redirect=${redirectTarget}`);
       return;
     }
 
-    showToast(
-      `Selected "${product.name}". Persistent cart actions will activate in the Cart & Checkout phase.`,
-      "info"
-    );
+    if (user?.role !== "customer") {
+      showToast("Switch to a Customer account to add items to cart.", "info");
+      return;
+    }
+
+    setAdding(true);
+    try {
+      await addToCart(product.id, 1);
+      showToast(`Added "${product.name}" to your cart.`, "success");
+    } catch (err) {
+      showToast(
+        err instanceof ApiClientError
+          ? err.message
+          : "Could not add item to cart.",
+        "error"
+      );
+    } finally {
+      setAdding(false);
+    }
   };
 
   return (
@@ -120,12 +137,16 @@ export function ProductCard({
             {showAddToCart && (
               <button
                 type="button"
-                disabled={!product.inStock}
+                disabled={!product.inStock || adding}
                 onClick={handleAddToCart}
                 aria-label={`Add ${product.name} to cart`}
                 className="btn btn-primary btn-sm gap-1.5"
               >
-                <ShoppingCart className="h-4 w-4" />
+                {adding ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : (
+                  <ShoppingCart className="h-4 w-4" />
+                )}
                 <span className="hidden sm:inline">Add</span>
               </button>
             )}

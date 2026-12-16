@@ -2,6 +2,7 @@ import { apiRequest } from "@/services/apiClient";
 import type { ApiResponse } from "@/types/common";
 import type {
   ManagerOrder,
+  ManagerOrderStatus,
   ManagerOverviewData,
   ManagerProduct,
   ManagerProductListResponse,
@@ -116,6 +117,16 @@ export function fetchManagerOrders(params: {
 
   return apiRequest(`/manager/orders${query ? `?${query}` : ""}`, {
     cache: "no-store",
+  });
+}
+
+export function updateManagerOrderStatusRequest(
+  orderId: string,
+  orderStatus: ManagerOrderStatus
+): Promise<ApiResponse<{ order: ManagerOrder }>> {
+  return apiRequest(`/manager/orders/${orderId}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ orderStatus }),
   });
 }
 

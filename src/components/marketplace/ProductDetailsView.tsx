@@ -18,6 +18,7 @@ import { useCallback, useEffect, useState } from "react";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { EmptyState, ErrorState } from "@/components/ui/StateFeedback";
 import { useAuth } from "@/providers/AuthProvider";
+import { useCart } from "@/providers/CartProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { ApiClientError } from "@/services/apiClient";
 import { fetchProductById } from "@/services/catalogService";
@@ -25,7 +26,8 @@ import type { Product } from "@/types/catalog";
 import { formatPrice, formatStoreAddress } from "@/utilities/format";
 
 export function ProductDetailsView({ productId }: { productId: string }) {
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const { addToCart } = useCart();
   const { showToast } = useToast();
   const router = useRouter();
 
@@ -34,6 +36,7 @@ export function ProductDetailsView({ productId }: { productId: string }) {
   const [notFoundError, setNotFoundError] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
+  const [adding, setAdding] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
 
   const retry = useCallback(() => {
@@ -82,8 +85,8 @@ export function ProductDetailsView({ productId }: { productId: string }) {
     };
   }, [productId, reloadTick]);
 
-  const handleAddToCart = () => {
-    if (!product || !product.inStock) return;
+  const handleAddToCart = async () => {
+    if (!product || !product.inStock || adding) return;
 
     if (!isAuthenticated) {
       showToast("Please log in to add this item to your cart.", "info");
@@ -93,10 +96,28 @@ export function ProductDetailsView({ productId }: { productId: string }) {
       return;
     }
 
-    showToast(
-      `Ready to add ${quantity} × "${product.name}". Persistent Cart & Checkout will be enabled in the next phase.`,
-      "info"
-    );
+    if (user?.role !== "customer") {
+      showToast("Switch to a Customer account to add items to cart.", "info");
+      return;
+    }
+
+    setAdding(true);
+    try {
+      await addToCart(product.id, quantity);
+      showToast(
+        `Added ${quantity} × "${product.name}" to your shopping cart.`,
+        "success"
+      );
+    } catch (err) {
+      showToast(
+        err instanceof ApiClientError
+          ? err.message
+          : "Could not add item to cart.",
+        "error"
+      );
+    } finally {
+      setAdding(false);
+    }
   };
 
   if (loading) {
@@ -254,15 +275,21 @@ export function ProductDetailsView({ productId }: { productId: string }) {
 
             <button
               type="button"
-              disabled={!product.inStock}
+              disabled={!product.inStock || adding}
               onClick={handleAddToCart}
               className="btn btn-primary flex-1 gap-2"
             >
-              <ShoppingCart className="h-4 w-4" />
+              {adding ? (
+                <span className="loading loading-spinner loading-sm" />
+              ) : (
+                <ShoppingCart className="h-4 w-4" />
+              )}
               {product.inStock
-                ? isAuthenticated
-                  ? "Add to Cart"
-                  : "Login to Add to Cart"
+                ? adding
+                  ? "Adding..."
+                  : isAuthenticated
+                    ? "Add to Cart"
+                    : "Login to Add to Cart"
                 : "Currently Unavailable"}
             </button>
           </div>

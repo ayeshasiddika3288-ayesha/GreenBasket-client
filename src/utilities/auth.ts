@@ -7,7 +7,7 @@ export function getDashboardRouteByRole(role?: UserRole | null): string {
     case "store_manager":
       return "/dashboard/manager";
     case "customer":
-      return "/dashboard?view=customer";
+      return "/dashboard/customer";
     default:
       return "/login";
   }
