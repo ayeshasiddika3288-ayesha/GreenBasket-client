@@ -77,12 +77,16 @@ export interface AdminStore {
 export interface AdminTransaction {
   id: string;
   transactionId: string;
-  orderNumber: string;
+  checkoutGroupId: string;
+  orderNumbers: string[];
   customerName: string;
   customerEmail: string;
+  paymentMethod: "sslcommerz" | "cod";
   amount: number;
-  status: string;
-  paidAt: string;
+  currency: string;
+  paymentStatus: string;
+  paidAt: string | null;
+  createdAt: string;
 }
 
 export interface AdminPagination {

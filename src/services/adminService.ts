@@ -111,6 +111,7 @@ export function updateAdminStoreStatusRequest(
 export function fetchAdminTransactions(params: {
   search?: string;
   status?: string;
+  method?: string;
   page?: number;
   limit?: number;
 } = {}): Promise<
@@ -118,11 +119,13 @@ export function fetchAdminTransactions(params: {
     transactions: AdminTransaction[];
     pagination: AdminPagination;
     moduleReady: boolean;
+    refundSupported?: boolean;
   }>
 > {
   const qs = new URLSearchParams();
   if (params.search?.trim()) qs.set("search", params.search.trim());
   if (params.status && params.status !== "all") qs.set("status", params.status);
+  if (params.method && params.method !== "all") qs.set("method", params.method);
   if (params.page) qs.set("page", String(params.page));
   if (params.limit) qs.set("limit", String(params.limit));
   const query = qs.toString();

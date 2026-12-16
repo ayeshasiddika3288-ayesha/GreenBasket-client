@@ -130,6 +130,14 @@ export function updateManagerOrderStatusRequest(
   });
 }
 
+export function confirmManagerCodCollectedRequest(
+  orderId: string
+): Promise<ApiResponse<{ order: ManagerOrder }>> {
+  return apiRequest(`/manager/orders/${orderId}/cod-collected`, {
+    method: "PATCH",
+  });
+}
+
 export function fetchManagerProfile(): Promise<
   ApiResponse<{ profile: ManagerProfile }>
 > {
