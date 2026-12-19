@@ -7,6 +7,7 @@ import {
   PlusCircle,
   Search,
   Trash2,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -172,6 +173,24 @@ export default function ManagerProductsPage() {
 
   const handleEditFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
+    if (!file) {
+      setEditImageFile(null);
+      return;
+    }
+    const allowed = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+    if (!allowed.includes(file.type)) {
+      showToast(
+        "Unsupported image format. Please choose JPEG, PNG, WebP, or AVIF.",
+        "error"
+      );
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("Product image cannot exceed 5 MB.", "error");
+      e.target.value = "";
+      return;
+    }
     setEditImageFile(file);
   };
 
@@ -457,9 +476,19 @@ export default function ManagerProductsPage() {
       {stockTarget && (
         <div role="dialog" aria-modal="true" className="modal modal-open">
           <div className="modal-box border border-base-300 bg-base-100">
-            <h3 className="text-lg font-bold">
-              Update Stock: {stockTarget.name}
-            </h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-lg font-bold">
+                Update Stock: {stockTarget.name}
+              </h3>
+              <button
+                type="button"
+                aria-label="Close stock modal"
+                onClick={() => setStockTarget(null)}
+                className="btn btn-ghost btn-xs btn-square"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
             <form onSubmit={handleStockSubmit} className="mt-4 space-y-4">
               <label className="form-control w-full">
                 <span className="label pb-1">
@@ -525,9 +554,19 @@ export default function ManagerProductsPage() {
       {editTarget && (
         <div role="dialog" aria-modal="true" className="modal modal-open">
           <div className="modal-box max-w-2xl border border-base-300 bg-base-100">
-            <h3 className="text-lg font-bold">
-              Edit Product: {editTarget.name}
-            </h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-lg font-bold">
+                Edit Product: {editTarget.name}
+              </h3>
+              <button
+                type="button"
+                aria-label="Close edit product modal"
+                onClick={() => setEditTarget(null)}
+                className="btn btn-ghost btn-xs btn-square"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
             <form onSubmit={handleEditSubmit} className="mt-4 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="form-control">

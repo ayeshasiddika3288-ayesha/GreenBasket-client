@@ -6,6 +6,7 @@ import {
   Store as StoreIcon,
   UserCheck,
   UserX,
+  X,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -377,9 +378,19 @@ export default function ManageStoreManagersPage() {
       {assignModalManager && (
         <div role="dialog" aria-modal="true" className="modal modal-open">
           <div className="modal-box border border-base-300 bg-base-100">
-            <h3 className="text-lg font-bold">
-              Assign Store to {assignModalManager.name}
-            </h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-lg font-bold">
+                Assign Store to {assignModalManager.name}
+              </h3>
+              <button
+                type="button"
+                aria-label="Close assignment modal"
+                onClick={() => setAssignModalManager(null)}
+                className="btn btn-ghost btn-xs btn-square"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
             <p className="mt-1 text-xs text-base-content/70">
               Any conflicting previous store or manager assignment will be
               safely cleared.

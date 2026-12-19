@@ -292,6 +292,15 @@ export default function AddProductPage() {
                 onChange={(e) => setDiscountPrice(e.target.value)}
                 className="input input-bordered"
               />
+              {discountPrice.trim() &&
+                regularPrice.trim() &&
+                Number(discountPrice) > Number(regularPrice) && (
+                  <span className="label pt-1">
+                    <span className="label-text-alt text-error">
+                      Must be ≤ regular price
+                    </span>
+                  </span>
+                )}
             </label>
 
             <label className="form-control">

@@ -7,6 +7,7 @@ import {
   Power,
   Search,
   User as UserIcon,
+  X,
 } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -418,9 +419,19 @@ export default function ManageStoresPage() {
       {formOpen && (
         <div role="dialog" aria-modal="true" className="modal modal-open">
           <div className="modal-box max-w-2xl border border-base-300 bg-base-100">
-            <h3 className="text-lg font-bold">
-              {editingStore ? `Edit Store: ${editingStore.name}` : "Add New Store"}
-            </h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-lg font-bold">
+                {editingStore ? `Edit Store: ${editingStore.name}` : "Add New Store"}
+              </h3>
+              <button
+                type="button"
+                aria-label="Close store modal"
+                onClick={() => setFormOpen(false)}
+                className="btn btn-ghost btn-xs btn-square"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
             <form onSubmit={handleFormSubmit} className="mt-4 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
