@@ -5,12 +5,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Leaf,
+  Pause,
+  Play,
   Sparkles,
   Truck,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 
 const HERO_SLIDES = [
   {
@@ -85,12 +87,25 @@ export function HeroSlider() {
     setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
   };
 
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      goPrev();
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      goNext();
+    }
+  };
+
   return (
     <section
       aria-label="Promotional grocery highlights"
+      aria-roledescription="carousel"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8"
+      className="mx-auto max-w-7xl px-4 pt-6 focus:outline-none sm:px-6 sm:pt-8"
     >
       <div
         className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${currentSlide.accentBg} text-white shadow-lg`}
@@ -171,11 +186,14 @@ export function HeroSlider() {
 
         {/* Controls */}
         <div className="relative flex items-center justify-between border-t border-white/10 bg-black/15 px-6 py-3 sm:px-12">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" role="tablist" aria-label="Slide selection">
             {HERO_SLIDES.map((slide, idx) => (
               <button
                 key={slide.id}
                 type="button"
+                role="tab"
+                aria-selected={idx === activeIndex}
+                aria-current={idx === activeIndex ? "true" : undefined}
                 onClick={() => setActiveIndex(idx)}
                 aria-label={`Go to slide ${idx + 1}: ${slide.badge}`}
                 className={`h-2.5 rounded-full transition-all ${
@@ -187,6 +205,18 @@ export function HeroSlider() {
             ))}
           </div>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? "Resume slide rotation" : "Pause slide rotation"}
+              className="btn btn-circle btn-ghost btn-sm text-white hover:bg-white/15"
+            >
+              {paused ? (
+                <Play className="h-3.5 w-3.5" />
+              ) : (
+                <Pause className="h-3.5 w-3.5" />
+              )}
+            </button>
             <button
               type="button"
               onClick={goPrev}
