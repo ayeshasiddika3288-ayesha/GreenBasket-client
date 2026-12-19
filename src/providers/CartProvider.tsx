@@ -56,7 +56,11 @@ const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
-  const [cart, setCart] = useState<CartDTO>(EMPTY_CART);
+  const ownerId = user?.id ?? null;
+  const [cartState, setCartState] = useState<{
+    ownerId: string | null;
+    data: CartDTO;
+  }>({ ownerId: null, data: EMPTY_CART });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,8 +68,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     isAuthenticated && user?.role === "customer" && user?.status === "active";
 
   const refreshCart = useCallback(async (): Promise<CartDTO> => {
-    if (!isCustomer) {
-      setCart(EMPTY_CART);
+    if (!isCustomer || !ownerId) {
+      setCartState({ ownerId: null, data: EMPTY_CART });
       setError(null);
       return EMPTY_CART;
     }
@@ -74,7 +78,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       const res = await fetchCartRequest();
       const loaded = res.data?.cart ?? EMPTY_CART;
-      setCart(loaded);
+      setCartState({ ownerId, data: loaded });
       setError(null);
       return loaded;
     } catch (err) {
@@ -87,17 +91,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false);
     }
-  }, [isCustomer]);
+  }, [isCustomer, ownerId]);
 
   useEffect(() => {
-    if (authLoading || !isCustomer) return;
+    if (authLoading || !isCustomer || !ownerId) return;
 
     let active = true;
     const load = async () => {
       try {
         const res = await fetchCartRequest();
         if (active) {
-          setCart(res.data?.cart ?? EMPTY_CART);
+          setCartState({ ownerId, data: res.data?.cart ?? EMPTY_CART });
           setError(null);
         }
       } catch (err) {
@@ -115,55 +119,58 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [authLoading, isCustomer]);
+  }, [authLoading, isCustomer, ownerId]);
 
   const addToCart = useCallback(
     async (productId: string, quantity = 1): Promise<CartDTO> => {
       const res = await addCartItemRequest({ productId, quantity });
       const updated = res.data?.cart ?? EMPTY_CART;
-      setCart(updated);
+      setCartState({ ownerId, data: updated });
       setError(null);
       return updated;
     },
-    []
+    [ownerId]
   );
 
   const updateQuantity = useCallback(
     async (productId: string, quantity: number): Promise<CartDTO> => {
       const res = await updateCartItemRequest(productId, quantity);
       const updated = res.data?.cart ?? EMPTY_CART;
-      setCart(updated);
+      setCartState({ ownerId, data: updated });
       setError(null);
       return updated;
     },
-    []
+    [ownerId]
   );
 
   const removeItem = useCallback(
     async (productId: string): Promise<CartDTO> => {
       const res = await removeCartItemRequest(productId);
       const updated = res.data?.cart ?? EMPTY_CART;
-      setCart(updated);
+      setCartState({ ownerId, data: updated });
       setError(null);
       return updated;
     },
-    []
+    [ownerId]
   );
 
   const clearCart = useCallback(async (): Promise<CartDTO> => {
     const res = await clearCartRequest();
     const updated = res.data?.cart ?? EMPTY_CART;
-    setCart(updated);
+    setCartState({ ownerId, data: updated });
     setError(null);
     return updated;
-  }, []);
+  }, [ownerId]);
 
   const resetCartState = useCallback(() => {
-    setCart(EMPTY_CART);
+    setCartState({ ownerId: null, data: EMPTY_CART });
     setError(null);
   }, []);
 
-  const activeCart = isCustomer ? cart : EMPTY_CART;
+  const activeCart =
+    isCustomer && ownerId && cartState.ownerId === ownerId
+      ? cartState.data
+      : EMPTY_CART;
   const activeError = isCustomer ? error : null;
 
   const value = useMemo<CartContextValue>(

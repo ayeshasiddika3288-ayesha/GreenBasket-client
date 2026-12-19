@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GreenBasket Client — Smart Grocery Marketplace & Delivery System
 
-## Getting Started
+Frontend web application for **GreenBasket**, an online grocery ordering and multi-store delivery marketplace connecting customers with local grocery stores, store managers, and platform administrators.
 
-First, run the development server:
+## Purpose
+
+- Provide a responsive, accessible marketplace where customers browse local stores, filter groceries, manage persistent multi-store carts, check out via Cash on Delivery or SSLCommerz, track orders, and ask a Gemini-powered AI grocery shopping assistant.
+- Provide dedicated role-protected dashboards for Customers, Store Managers, and Administrators.
+
+## Key Features
+
+- **Public Storefront**: 3-slide animated Hero carousel, Categories, Featured Products, Special Offers, Why Choose GreenBasket, Partner Stores & How It Works, dynamic `/shop` filtering/sorting/pagination, and `/products/[id]` detail pages.
+- **Authentication & Route Protection**: Custom Login and Registration (with password validation, toast error feedback, and Google Sign-In) backed by HttpOnly JWT cookies and reload-safe `ProtectedRoute`.
+- **Admin Dashboard (`/dashboard/admin`)**: Platform KPIs and Recharts analytics, Store Manager approval/activation/assignment, Store CRUD, Payment Transactions ledger, and Admin Profile.
+- **Store Manager Dashboard (`/dashboard/manager`)**: Assigned-store overview and inventory charts, My Store details, Product CRUD with Cloudinary upload, Stock management, Store-isolated Orders fulfillment & COD collection confirmation, and Manager Profile.
+- **Customer Dashboard (`/dashboard/customer`)**: Order metrics overview, Persistent multi-store Cart with live Navbar count, Multi-store Checkout with server-verified SSLCommerz (`/payment/success|fail|cancel`) and COD, My Orders with cancellation, and Customer Profile.
+- **AI Grocery Shopping Assistant (`/assistant`)**: Customer-only conversational assistant displaying catalog-verified product cards wired directly to the persistent cart.
+
+## npm Packages Used
+
+- `next` (`16.5.2`)
+- `react` (`19.3.1`) & `react-dom` (`19.3.1`)
+- `typescript` (`^5`)
+- `tailwindcss` (`4.3.3`) & `daisyui` (`^5.8.3`)
+- `motion` (`^15.0.3`)
+- `lucide-react` (`^1.93.0`)
+- `recharts` (`^3.11.3`)
+
+## Setup & Scripts
 
 ```bash
+cp .env.example .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Type check: `npx tsc --noEmit`
+- Lint: `npm run lint`
+- Production build: `npm run build`
+- Start production server: `npm run start`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Live Deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Live URL**: _To be added upon deployment_

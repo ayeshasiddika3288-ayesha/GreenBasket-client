@@ -15,6 +15,7 @@ import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { useAuth } from "@/providers/AuthProvider";
+import { useToast } from "@/providers/ToastProvider";
 import { ApiClientError } from "@/services/apiClient";
 import type { PublicRegisterRole } from "@/types/auth";
 import {
@@ -24,6 +25,7 @@ import {
 
 export default function RegisterPage() {
   const { register, loginWithGoogle } = useAuth();
+  const { showToast } = useToast();
   const router = useRouter();
 
   const [name, setName] = useState("");
@@ -59,6 +61,7 @@ export default function RegisterPage() {
         role,
       });
       setSuccessMessage(result.message);
+      showToast(result.message, "success");
       setTimeout(() => {
         router.push("/login");
       }, 1200);
@@ -68,6 +71,7 @@ export default function RegisterPage() {
           ? error.message
           : "Unable to complete registration. Please try again.";
       setErrorMessage(message);
+      showToast(message, "error");
     } finally {
       setSubmitting(false);
     }
@@ -78,6 +82,7 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       const user = await loginWithGoogle(idToken);
+      showToast("Signed in with Google successfully.", "success");
       router.push(getDashboardRouteByRole(user.role));
     } catch (error) {
       const message =
@@ -85,6 +90,7 @@ export default function RegisterPage() {
           ? error.message
           : "Google authentication failed.";
       setErrorMessage(message);
+      showToast(message, "error");
     } finally {
       setSubmitting(false);
     }

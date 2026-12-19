@@ -23,7 +23,10 @@ export function ProtectedRoute({
     if (isLoading) return;
 
     if (!user) {
-      const redirectParam = encodeURIComponent(pathname || "/dashboard");
+      const search =
+        typeof window !== "undefined" ? window.location.search : "";
+      const fullPath = `${pathname || "/dashboard"}${search}`;
+      const redirectParam = encodeURIComponent(fullPath);
       router.replace(`/login?redirect=${redirectParam}`);
       return;
     }

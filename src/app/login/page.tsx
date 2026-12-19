@@ -8,11 +8,13 @@ import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { useAuth } from "@/providers/AuthProvider";
+import { useToast } from "@/providers/ToastProvider";
 import { ApiClientError } from "@/services/apiClient";
 import { getDashboardRouteByRole } from "@/utilities/auth";
 
 function LoginFormContent() {
   const { login, loginWithGoogle } = useAuth();
+  const { showToast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -25,7 +27,11 @@ function LoginFormContent() {
   const redirectTarget = searchParams.get("redirect");
 
   const resolvePostLoginRoute = (role: Parameters<typeof getDashboardRouteByRole>[0]) => {
-    if (redirectTarget && redirectTarget.startsWith("/")) {
+    if (
+      redirectTarget &&
+      redirectTarget.startsWith("/") &&
+      !redirectTarget.startsWith("//")
+    ) {
       return redirectTarget;
     }
     return getDashboardRouteByRole(role);
@@ -39,6 +45,7 @@ function LoginFormContent() {
 
     try {
       const user = await login({ email, password });
+      showToast("Signed in successfully.", "success");
       router.push(resolvePostLoginRoute(user.role));
     } catch (error) {
       const message =
@@ -46,6 +53,7 @@ function LoginFormContent() {
           ? error.message
           : "Unable to log in right now. Please try again.";
       setErrorMessage(message);
+      showToast(message, "error");
     } finally {
       setSubmitting(false);
     }
@@ -56,6 +64,7 @@ function LoginFormContent() {
     setSubmitting(true);
     try {
       const user = await loginWithGoogle(idToken);
+      showToast("Signed in with Google successfully.", "success");
       router.push(resolvePostLoginRoute(user.role));
     } catch (error) {
       const message =
@@ -63,6 +72,7 @@ function LoginFormContent() {
           ? error.message
           : "Google authentication failed.";
       setErrorMessage(message);
+      showToast(message, "error");
     } finally {
       setSubmitting(false);
     }

@@ -19,7 +19,7 @@ import { formatRoleLabel, getDashboardRouteByRole } from "@/utilities/auth";
 
 function NavbarInner() {
   const { user, isLoading, isAuthenticated, logout } = useAuth();
-  const { cartCount } = useCart();
+  const { cartCount, resetCartState } = useCart();
   const { showToast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
@@ -29,6 +29,7 @@ function NavbarInner() {
     setLoggingOut(true);
     try {
       await logout();
+      resetCartState();
       showToast("You have been logged out.", "success");
       router.push("/login");
     } finally {

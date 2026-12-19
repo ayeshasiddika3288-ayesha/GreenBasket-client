@@ -54,6 +54,8 @@ export default function CustomerCheckoutPage() {
   const [pendingPaymentOrderGroup, setPendingPaymentOrderGroup] = useState<
     string | null
   >(null);
+  const [pendingCheckoutResult, setPendingCheckoutResult] =
+    useState<CheckoutResult | null>(null);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -63,7 +65,7 @@ export default function CustomerCheckoutPage() {
 
     try {
       let groupId = pendingPaymentOrderGroup;
-      let checkoutResult: CheckoutResult | null = null;
+      let checkoutResult: CheckoutResult | null = pendingCheckoutResult;
 
       if (!groupId) {
         const checkoutRes = await checkoutCartRequest({
@@ -77,6 +79,7 @@ export default function CustomerCheckoutPage() {
         groupId = checkoutResult?.checkoutGroupId || null;
         if (groupId) {
           setPendingPaymentOrderGroup(groupId);
+          setPendingCheckoutResult(checkoutResult);
         }
         await refreshCart();
       }
