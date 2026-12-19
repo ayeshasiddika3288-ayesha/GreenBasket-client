@@ -220,6 +220,7 @@ export function GroceryAssistantView() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            aria-expanded={showPrefs}
             onClick={() => setShowPrefs((prev) => !prev)}
             className={`btn btn-sm gap-1.5 ${
               showPrefs
@@ -229,6 +230,11 @@ export function GroceryAssistantView() {
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             Preferences
+            {(budget.trim() || householdSize.trim() || dietary.trim()) && (
+              <span className="badge badge-primary badge-xs font-bold">
+                Set
+              </span>
+            )}
           </button>
 
           {messages.length > 0 && (
@@ -382,8 +388,7 @@ export function GroceryAssistantView() {
                 </div>
 
                 {msg.role === "assistant" &&
-                  msg.recommendations &&
-                  msg.recommendations.length > 0 && (
+                  (msg.recommendations && msg.recommendations.length > 0 ? (
                     <div className="pl-0 sm:pl-12">
                       <p className="mb-3 text-xs font-bold uppercase tracking-wider text-primary">
                         Verified GreenBasket Recommendations (
@@ -399,7 +404,16 @@ export function GroceryAssistantView() {
                         ))}
                       </div>
                     </div>
-                  )}
+                  ) : (
+                    <div className="pl-0 sm:pl-12">
+                      <Link
+                        href="/shop"
+                        className="btn btn-outline btn-xs border-base-300"
+                      >
+                        Browse All Groceries in Shop
+                      </Link>
+                    </div>
+                  ))}
               </motion.div>
             ))
           )}
@@ -462,10 +476,13 @@ export function GroceryAssistantView() {
               <span className="hidden sm:inline">Send</span>
             </button>
           </div>
-          <p className="mt-1.5 text-[11px] text-base-content/55">
-            Assistant recommendations are validated against active store stock.
-            Click Add or View Details on any product card to shop.
-          </p>
+          <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-base-content/55">
+            <span>
+              Assistant recommendations are validated against active store
+              stock. Click Add or View Details on any product card to shop.
+            </span>
+            <span className="shrink-0 font-mono">{input.length}/1000</span>
+          </div>
         </form>
       </div>
     </div>
