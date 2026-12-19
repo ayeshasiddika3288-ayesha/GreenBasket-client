@@ -170,15 +170,38 @@ export function ProductDetailsView({ productId }: { productId: string }) {
 
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
-      <div className="mb-6">
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-6 flex flex-wrap items-center justify-between gap-3 text-sm"
+      >
+        <div className="breadcrumbs py-0 text-xs text-base-content/70 sm:text-sm">
+          <ul>
+            <li>
+              <Link href="/">Home</Link>
+            </li>
+            <li>
+              <Link href="/shop">Shop</Link>
+            </li>
+            {product.category && (
+              <li>
+                <Link
+                  href={`/shop?category=${encodeURIComponent(product.category.slug)}`}
+                >
+                  {product.category.name}
+                </Link>
+              </li>
+            )}
+            <li className="font-semibold text-base-content">{product.name}</li>
+          </ul>
+        </div>
         <Link
           href="/shop"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-base-content/75 hover:text-primary"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-base-content/75 hover:text-primary sm:text-sm"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Shop
         </Link>
-      </div>
+      </nav>
 
       <div className="grid grid-cols-1 gap-8 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-xs sm:p-10 lg:grid-cols-12">
         {/* Product Image */}
@@ -230,14 +253,19 @@ export function ProductDetailsView({ productId }: { productId: string }) {
             {product.name}
           </h1>
 
-          <div className="flex items-baseline gap-3">
+          <div className="flex flex-wrap items-baseline gap-3">
             <span className="text-3xl font-extrabold text-primary">
               {formatPrice(product.effectivePrice)}
             </span>
             {product.hasDiscount && (
-              <span className="text-lg text-base-content/50 line-through">
-                {formatPrice(product.regularPrice)}
-              </span>
+              <>
+                <span className="text-lg text-base-content/50 line-through">
+                  {formatPrice(product.regularPrice)}
+                </span>
+                <span className="badge badge-accent badge-soft font-bold">
+                  Save {formatPrice(product.regularPrice - product.effectivePrice)}
+                </span>
+              </>
             )}
           </div>
 
@@ -288,7 +316,7 @@ export function ProductDetailsView({ productId }: { productId: string }) {
                 ? adding
                   ? "Adding..."
                   : isAuthenticated
-                    ? "Add to Cart"
+                    ? `Add to Cart • ${formatPrice(product.effectivePrice * quantity)}`
                     : "Login to Add to Cart"
                 : "Currently Unavailable"}
             </button>
