@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowRight, Tag } from "lucide-react";
+import { ArrowRight, ShoppingCart, Tag } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { SafeImage } from "@/components/ui/SafeImage";
 import {
@@ -10,16 +11,57 @@ import {
   ErrorState,
   ProductCardSkeleton,
 } from "@/components/ui/StateFeedback";
+import { useAuth } from "@/providers/AuthProvider";
+import { useCart } from "@/providers/CartProvider";
+import { useToast } from "@/providers/ToastProvider";
 import { ApiClientError } from "@/services/apiClient";
 import { fetchOfferProducts } from "@/services/catalogService";
 import type { Product } from "@/types/catalog";
 import { formatPrice } from "@/utilities/format";
 
 export function SpecialOffersSection() {
+  const { user, isAuthenticated } = useAuth();
+  const { addToCart } = useCart();
+  const { showToast } = useToast();
+  const router = useRouter();
+
   const [offers, setOffers] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
+  const [addingId, setAddingId] = useState<string | null>(null);
+
+  const handleAddOfferToCart = async (item: Product) => {
+    if (!item.inStock || addingId) return;
+
+    if (!isAuthenticated) {
+      showToast("Please log in to add discounted items to your cart.", "info");
+      router.push(
+        `/login?redirect=${encodeURIComponent(`/products/${item.id}`)}`
+      );
+      return;
+    }
+
+    if (user?.role !== "customer") {
+      showToast("Switch to a Customer account to add items to cart.", "info");
+      return;
+    }
+
+    setAddingId(item.id);
+    try {
+      await addToCart(item.id, 1);
+      showToast(`Added "${item.name}" to your cart.`, "success");
+    } catch (err) {
+      showToast(
+        err instanceof ApiClientError
+          ? err.message
+          : "Could not add item to cart.",
+        "error"
+      );
+    } finally {
+      setAddingId(null);
+    }
+  };
 
   const retry = useCallback(() => {
     setLoading(true);
@@ -118,18 +160,28 @@ export function SpecialOffersSection() {
                   transition={{ duration: 0.2 }}
                   className="card h-full flex flex-col overflow-hidden border border-amber-200 bg-base-200/60 shadow-xs transition-shadow hover:shadow-md"
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-base-200">
+                  <Link
+                    href={`/products/${item.id}`}
+                    className="relative block aspect-[4/3] w-full overflow-hidden bg-base-200"
+                  >
                     <SafeImage
                       src={item.image}
                       alt={item.name}
-                      className="object-cover"
+                      className="object-cover transition-transform duration-300 hover:scale-105"
                     />
-                    <div className="absolute top-3 left-3 flex items-center gap-2">
+                    <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
                       <span className="badge badge-accent font-bold shadow-xs">
                         Save {item.discountPercentage}% ({formatPrice(savings)} off)
                       </span>
+                      <span
+                        className={`badge font-semibold shadow-xs ${
+                          item.inStock ? "badge-success" : "badge-error"
+                        }`}
+                      >
+                        {item.inStock ? "In Stock" : "Out of Stock"}
+                      </span>
                     </div>
-                  </div>
+                  </Link>
 
                   <div className="card-body flex flex-1 flex-col gap-2.5 p-5">
                     <div className="flex items-center justify-between text-xs text-base-content/70">
@@ -139,9 +191,12 @@ export function SpecialOffersSection() {
                       <span>{item.unit}</span>
                     </div>
 
-                    <h3 className="line-clamp-2 text-lg font-bold text-base-content">
+                    <Link
+                      href={`/products/${item.id}`}
+                      className="line-clamp-2 text-lg font-bold text-base-content transition-colors hover:text-primary"
+                    >
                       {item.name}
-                    </h3>
+                    </Link>
 
                     <div className="mt-auto pt-3">
                       <div className="mb-3 flex items-baseline gap-2.5">
@@ -153,13 +208,28 @@ export function SpecialOffersSection() {
                         </span>
                       </div>
 
-                      <Link
-                        href={`/products/${item.id}`}
-                        className="btn btn-primary btn-sm w-full gap-2"
-                      >
-                        Shop Now
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/products/${item.id}`}
+                          className="btn btn-primary btn-sm flex-1 gap-2"
+                        >
+                          Shop Now
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
+                        <button
+                          type="button"
+                          disabled={!item.inStock || addingId === item.id}
+                          onClick={() => void handleAddOfferToCart(item)}
+                          aria-label={`Add ${item.name} to cart`}
+                          className="btn btn-outline btn-sm border-base-300 bg-base-100 hover:border-primary hover:bg-primary hover:text-primary-content"
+                        >
+                          {addingId === item.id ? (
+                            <span className="loading loading-spinner loading-xs" />
+                          ) : (
+                            <ShoppingCart className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </motion.article>
