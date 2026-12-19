@@ -37,7 +37,10 @@ export default function CustomerCheckoutPage() {
   const { cart, isLoading, error, refreshCart } = useCart();
   const { showToast } = useToast();
 
-  const [recipientName, setRecipientName] = useState(user?.name || "");
+  const [recipientNameInput, setRecipientNameInput] = useState<string | null>(
+    null
+  );
+  const recipientName = recipientNameInput ?? user?.name ?? "";
   const [contactNumber, setContactNumber] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [deliveryNotes, setDeliveryNotes] = useState("");
@@ -61,6 +64,28 @@ export default function CustomerCheckoutPage() {
     event.preventDefault();
     if (submitting) return;
     setCheckoutError(null);
+
+    if (!pendingPaymentOrderGroup) {
+      if (recipientName.trim().length < 2) {
+        const msg = "Recipient name must be at least 2 characters.";
+        setCheckoutError(msg);
+        showToast(msg, "error");
+        return;
+      }
+      if (contactNumber.trim().length < 6) {
+        const msg = "Please enter a valid contact phone number (at least 6 characters).";
+        setCheckoutError(msg);
+        showToast(msg, "error");
+        return;
+      }
+      if (deliveryAddress.trim().length < 8) {
+        const msg = "Please provide a complete delivery address (at least 8 characters).";
+        setCheckoutError(msg);
+        showToast(msg, "error");
+        return;
+      }
+    }
+
     setSubmitting(true);
 
     try {
@@ -329,7 +354,7 @@ export default function CustomerCheckoutPage() {
                   maxLength={100}
                   disabled={Boolean(pendingPaymentOrderGroup)}
                   value={recipientName}
-                  onChange={(e) => setRecipientName(e.target.value)}
+                  onChange={(e) => setRecipientNameInput(e.target.value)}
                   className="grow"
                 />
               </div>
