@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, Eye, Layers, Search, XCircle } from "lucide-react";
+import { CreditCard, Eye, Layers, Search, X, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { OrderStatusBadge } from "@/components/dashboard/OrderStatusBadge";
@@ -19,6 +19,14 @@ import {
 } from "@/services/paymentService";
 import type { OrderDTO, SiblingOrderSummary } from "@/types/customer";
 import { formatPrice } from "@/utilities/format";
+
+const PROGRESS_STEPS = [
+  { key: "pending", label: "Pending" },
+  { key: "confirmed", label: "Confirmed" },
+  { key: "ready_for_delivery", label: "Ready" },
+  { key: "out_for_delivery", label: "On Way" },
+  { key: "delivered", label: "Delivered" },
+] as const;
 
 export default function CustomerOrdersPage() {
   const { showToast } = useToast();
@@ -87,6 +95,17 @@ export default function CustomerOrdersPage() {
   const refresh = useCallback(() => {
     setReloadTick((t) => t + 1);
   }, []);
+
+  useEffect(() => {
+    if (!detailOrder) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDetailOrder(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [detailOrder]);
 
   useEffect(() => {
     let active = true;
@@ -377,8 +396,36 @@ export default function CustomerOrdersPage() {
                   {new Date(detailOrder.createdAt).toLocaleString()}
                 </p>
               </div>
-              <OrderStatusBadge status={detailOrder.orderStatus} />
+              <div className="flex items-center gap-2">
+                <OrderStatusBadge status={detailOrder.orderStatus} />
+                <button
+                  type="button"
+                  aria-label="Close order details"
+                  onClick={() => setDetailOrder(null)}
+                  className="btn btn-ghost btn-xs btn-square"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
+
+            {detailOrder.orderStatus !== "cancelled" && (
+              <ul className="steps steps-horizontal mt-4 w-full text-[11px]">
+                {PROGRESS_STEPS.map((step, idx) => {
+                  const activeIdx = PROGRESS_STEPS.findIndex(
+                    (s) => s.key === detailOrder.orderStatus
+                  );
+                  return (
+                    <li
+                      key={step.key}
+                      className={`step ${idx <= activeIdx ? "step-primary font-semibold" : ""}`}
+                    >
+                      {step.label}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
 
             <div className="mt-4 space-y-4">
               {/* Delivery Info */}

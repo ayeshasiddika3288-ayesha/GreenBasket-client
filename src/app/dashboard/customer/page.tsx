@@ -5,6 +5,8 @@ import {
   Clock,
   RefreshCw,
   ShoppingBag,
+  ShoppingCart,
+  Sparkles,
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
@@ -129,14 +131,30 @@ export default function CustomerOverviewPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={retry}
-          className="btn btn-outline btn-sm gap-2 border-base-300 bg-base-100"
-        >
-          <RefreshCw className="h-4 w-4" />
-          Refresh
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/dashboard/customer/cart"
+            className="btn btn-primary btn-sm gap-1.5"
+          >
+            <ShoppingCart className="h-4 w-4" />
+            My Cart
+          </Link>
+          <Link
+            href="/assistant"
+            className="btn btn-outline btn-sm gap-1.5 border-base-300 bg-base-100"
+          >
+            <Sparkles className="h-4 w-4 text-primary" />
+            AI Assistant
+          </Link>
+          <button
+            type="button"
+            onClick={retry}
+            className="btn btn-outline btn-sm gap-2 border-base-300 bg-base-100"
+          >
+            <RefreshCw className="h-4 w-4" />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* KPI Grid */}
