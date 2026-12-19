@@ -7,15 +7,17 @@ import {
   RotateCcw,
   Search,
   SlidersHorizontal,
+  X,
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { ProductCard } from "@/components/marketplace/ProductCard";
 import {
   EmptyState,
   ErrorState,
   ProductCardSkeleton,
 } from "@/components/ui/StateFeedback";
+import { useToast } from "@/providers/ToastProvider";
 import { ApiClientError } from "@/services/apiClient";
 import {
   fetchCategories,
@@ -36,6 +38,7 @@ const DEFAULT_LIMIT = 12;
 export function ShopMarketplace() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { showToast } = useToast();
 
   const currentSearch = searchParams.get("search") || "";
   const currentCategory = searchParams.get("category") || "";
@@ -243,10 +246,17 @@ export function ShopMarketplace() {
     router.push("/shop");
   };
 
-  const applyPriceRange = () => {
+  const applyPriceRange = (event?: FormEvent<HTMLFormElement>) => {
+    event?.preventDefault();
+    const minStr = minPriceInput.trim();
+    const maxStr = maxPriceInput.trim();
+    if (minStr && maxStr && Number(minStr) > Number(maxStr)) {
+      showToast("Minimum price cannot exceed maximum price.", "error");
+      return;
+    }
     updateQueryParams({
-      minPrice: minPriceInput.trim() || null,
-      maxPrice: maxPriceInput.trim() || null,
+      minPrice: minStr || null,
+      maxPrice: maxStr || null,
     });
   };
 
@@ -279,13 +289,26 @@ export function ShopMarketplace() {
             <label className="input input-bordered flex w-full items-center gap-2 sm:w-72">
               <Search className="h-4 w-4 text-base-content/50" />
               <input
-                type="search"
+                type="text"
                 aria-label="Search grocery products"
                 placeholder="Search tomatoes, milk, rice..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 className="grow"
               />
+              {searchInput && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setSearchInput("");
+                    if (currentSearch) updateQueryParams({ search: null });
+                  }}
+                  className="btn btn-ghost btn-xs btn-circle"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </label>
 
             <select
@@ -305,6 +328,7 @@ export function ShopMarketplace() {
 
             <button
               type="button"
+              aria-expanded={mobileFiltersOpen}
               onClick={() => setMobileFiltersOpen((prev) => !prev)}
               className="btn btn-outline border-base-300 gap-2 lg:hidden"
             >
@@ -416,7 +440,7 @@ export function ShopMarketplace() {
             </div>
 
             {/* Price Range */}
-            <div className="space-y-2">
+            <form onSubmit={applyPriceRange} className="space-y-2">
               <span className="text-xs font-bold uppercase tracking-wider text-base-content/70">
                 Price Range (৳)
               </span>
@@ -441,13 +465,12 @@ export function ShopMarketplace() {
                 />
               </div>
               <button
-                type="button"
-                onClick={applyPriceRange}
+                type="submit"
                 className="btn btn-outline btn-xs w-full border-base-300"
               >
                 Apply Price Range
               </button>
-            </div>
+            </form>
 
             {/* Special Offers Toggle */}
             <label className="flex cursor-pointer items-center justify-between rounded-xl border border-base-300 bg-base-200/70 px-3 py-2.5">
@@ -480,6 +503,84 @@ export function ShopMarketplace() {
               </span>
             )}
           </div>
+
+          {hasActiveFilters && (
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              {currentSearch && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput("");
+                    updateQueryParams({ search: null });
+                  }}
+                  className="badge badge-outline gap-1 px-2.5 py-2.5 text-xs"
+                >
+                  Search: &ldquo;{currentSearch}&rdquo;
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              {currentCategory && (
+                <button
+                  type="button"
+                  onClick={() => updateQueryParams({ category: null })}
+                  className="badge badge-outline gap-1 px-2.5 py-2.5 text-xs"
+                >
+                  Category:{" "}
+                  {categories.find((c) => c.slug === currentCategory)?.name ||
+                    currentCategory}
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              {currentStore && (
+                <button
+                  type="button"
+                  onClick={() => updateQueryParams({ store: null })}
+                  className="badge badge-outline gap-1 px-2.5 py-2.5 text-xs"
+                >
+                  Store:{" "}
+                  {stores.find((s) => s.slug === currentStore)?.name ||
+                    currentStore}
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              {(currentMinPrice || currentMaxPrice) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMinPriceInput("");
+                    setMaxPriceInput("");
+                    updateQueryParams({ minPrice: null, maxPrice: null });
+                  }}
+                  className="badge badge-outline gap-1 px-2.5 py-2.5 text-xs"
+                >
+                  Price: ৳{currentMinPrice || "0"} – ৳{currentMaxPrice || "∞"}
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              {currentAvailability !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => updateQueryParams({ availability: null })}
+                  className="badge badge-outline gap-1 px-2.5 py-2.5 text-xs"
+                >
+                  {currentAvailability === "in_stock"
+                    ? "In Stock Only"
+                    : "Out of Stock"}
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              {currentOnOffer && (
+                <button
+                  type="button"
+                  onClick={() => updateQueryParams({ onOffer: null })}
+                  className="badge badge-accent badge-soft gap-1 px-2.5 py-2.5 text-xs font-semibold"
+                >
+                  Special Offers
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          )}
 
           {loading ? (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
