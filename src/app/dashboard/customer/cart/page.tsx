@@ -40,6 +40,7 @@ export default function CustomerCartPage() {
     setBusyProductId(productId);
     try {
       await updateQuantity(productId, nextQty);
+      showToast("Cart quantity updated.", "success");
     } catch (err) {
       showToast(
         err instanceof ApiClientError
@@ -136,14 +137,22 @@ export default function CustomerCartPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setConfirmClearOpen(true)}
-          className="btn btn-outline btn-error btn-sm gap-1.5"
-        >
-          <Trash2 className="h-4 w-4" />
-          Clear Cart
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/shop"
+            className="btn btn-outline btn-sm border-base-300 bg-base-100"
+          >
+            Continue Shopping
+          </Link>
+          <button
+            type="button"
+            onClick={() => setConfirmClearOpen(true)}
+            className="btn btn-outline btn-error btn-sm gap-1.5"
+          >
+            <Trash2 className="h-4 w-4" />
+            Clear Cart
+          </button>
+        </div>
       </div>
 
       {summary.hasUnavailableItems && (
@@ -213,9 +222,27 @@ export default function CustomerCartPage() {
                             )}
                           </p>
                           {!item.itemAvailable && (
-                            <p className="text-xs font-semibold text-error">
-                              {item.unavailableReason}
-                            </p>
+                            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                              <p className="text-xs font-semibold text-error">
+                                {item.unavailableReason}
+                              </p>
+                              {item.stockQuantity > 0 &&
+                                item.quantity > item.stockQuantity && (
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() =>
+                                      void handleQuantityChange(
+                                        item.productId,
+                                        item.stockQuantity
+                                      )
+                                    }
+                                    className="btn btn-warning btn-xs"
+                                  >
+                                    Adjust to {item.stockQuantity}
+                                  </button>
+                                )}
+                            </div>
                           )}
                         </div>
                       </div>
