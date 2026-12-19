@@ -55,12 +55,17 @@ function NavbarInner() {
 
   const dashboardHref = getDashboardRouteByRole(user?.role);
 
-  const navLinkClass = (href: string) =>
-    `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-      pathname === href
+  const navLinkClass = (href: string) => {
+    const isActive =
+      href === "/dashboard"
+        ? pathname.startsWith("/dashboard")
+        : pathname === href;
+    return `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+      isActive
         ? "bg-primary/10 text-primary font-semibold"
         : "text-base-content/80 hover:bg-base-200 hover:text-base-content"
     }`;
+  };
 
   return (
     <header className="sticky top-0 z-30 border-b border-base-300 bg-base-100/95 backdrop-blur">
@@ -176,8 +181,17 @@ function NavbarInner() {
                 tabIndex={0}
                 className="btn btn-ghost gap-2 rounded-full border border-base-300 px-3"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/15 text-primary">
-                  <UserIcon className="h-4 w-4" />
+                <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-primary/15 text-primary">
+                  {user.photoURL ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={user.photoURL}
+                      alt={user.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <UserIcon className="h-4 w-4" />
+                  )}
                 </span>
                 <span className="hidden max-w-32 truncate text-sm font-semibold sm:inline">
                   {user.name}
