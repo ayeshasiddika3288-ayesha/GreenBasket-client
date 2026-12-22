@@ -32,11 +32,19 @@ export async function apiRequest<T>(
         ...options.headers,
       };
 
-  const response = await fetch(url, {
-    credentials: "include",
-    ...options,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      credentials: "include",
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new ApiClientError(
+      "Unable to reach the GreenBasket server right now. If the server is waking up, please wait a few seconds and try again.",
+      0
+    );
+  }
 
   const data = await response.json().catch(() => null);
 
