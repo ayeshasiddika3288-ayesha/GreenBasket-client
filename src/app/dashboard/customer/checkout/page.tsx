@@ -442,10 +442,10 @@ export default function CustomerCheckoutPage() {
 
             {/* Payment Method Selection */}
             <div className="pt-4">
-              <h2 className="mb-3 text-lg font-bold">2. Payment Method</h2>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <h2 className="mb-4 text-lg font-bold">2. Payment Method</h2>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label
-                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${
+                  className={`flex h-full w-full min-w-0 cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${
                     paymentMethod === "sslcommerz"
                       ? "border-primary bg-primary/5"
                       : "border-base-300 bg-base-100"
@@ -457,14 +457,14 @@ export default function CustomerCheckoutPage() {
                     value="sslcommerz"
                     checked={paymentMethod === "sslcommerz"}
                     onChange={() => setPaymentMethod("sslcommerz")}
-                    className="radio radio-primary radio-sm mt-0.5"
+                    className="radio radio-primary radio-sm mt-0.5 shrink-0"
                   />
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-                      <CreditCard className="h-4 w-4 text-primary" />
+                  <div className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5 text-sm leading-5 font-bold">
+                      <CreditCard className="h-4 w-4 shrink-0 text-primary" />
                       SSLCommerz Online
                     </span>
-                    <p className="mt-1 text-xs text-base-content/70">
+                    <p className="mt-1 text-xs leading-relaxed text-base-content/70">
                       Redirects to SSLCommerz hosted checkout (Cards, Mobile
                       Banking, Net Banking).
                     </p>
@@ -472,7 +472,7 @@ export default function CustomerCheckoutPage() {
                 </label>
 
                 <label
-                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${
+                  className={`flex h-full w-full min-w-0 cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${
                     paymentMethod === "cod"
                       ? "border-primary bg-primary/5"
                       : "border-base-300 bg-base-100"
@@ -484,14 +484,14 @@ export default function CustomerCheckoutPage() {
                     value="cod"
                     checked={paymentMethod === "cod"}
                     onChange={() => setPaymentMethod("cod")}
-                    className="radio radio-primary radio-sm mt-0.5"
+                    className="radio radio-primary radio-sm mt-0.5 shrink-0"
                   />
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-                      <Banknote className="h-4 w-4 text-primary" />
+                  <div className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5 text-sm leading-5 font-bold">
+                      <Banknote className="h-4 w-4 shrink-0 text-primary" />
                       Cash on Delivery (COD)
                     </span>
-                    <p className="mt-1 text-xs text-base-content/70">
+                    <p className="mt-1 text-xs leading-relaxed text-base-content/70">
                       Pay cash at delivery. Orders stay unpaid until cash is
                       collected.
                     </p>
