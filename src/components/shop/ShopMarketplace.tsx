@@ -368,7 +368,7 @@ export function ShopMarketplace() {
             <div className="space-y-1.5">
               <label
                 htmlFor="shop-category-filter"
-                className="text-xs font-bold uppercase tracking-wider text-base-content/70"
+                className="block text-xs font-bold uppercase tracking-wider text-base-content/70"
               >
                 Category
               </label>
@@ -393,7 +393,7 @@ export function ShopMarketplace() {
             <div className="space-y-1.5">
               <label
                 htmlFor="shop-store-filter"
-                className="text-xs font-bold uppercase tracking-wider text-base-content/70"
+                className="block text-xs font-bold uppercase tracking-wider text-base-content/70"
               >
                 Grocery Store
               </label>
@@ -418,7 +418,7 @@ export function ShopMarketplace() {
             <div className="space-y-1.5">
               <label
                 htmlFor="shop-availability-filter"
-                className="text-xs font-bold uppercase tracking-wider text-base-content/70"
+                className="block text-xs font-bold uppercase tracking-wider text-base-content/70"
               >
                 Availability
               </label>
@@ -441,7 +441,7 @@ export function ShopMarketplace() {
 
             {/* Price Range */}
             <form onSubmit={applyPriceRange} className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-base-content/70">
+              <span className="block text-xs font-bold uppercase tracking-wider text-base-content/70">
                 Price Range (৳)
               </span>
               <div className="grid grid-cols-2 gap-2">

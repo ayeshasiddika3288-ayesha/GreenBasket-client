@@ -490,11 +490,9 @@ export default function ManagerProductsPage() {
               </button>
             </div>
             <form onSubmit={handleStockSubmit} className="mt-4 space-y-4">
-              <label className="form-control w-full">
-                <span className="label pb-1">
-                  <span className="label-text font-medium">
-                    Stock Quantity
-                  </span>
+              <label className="flex w-full min-w-0 flex-col gap-1.5">
+                <span className="text-sm font-medium text-base-content">
+                  Stock Quantity
                 </span>
                 <input
                   type="number"
@@ -507,7 +505,7 @@ export default function ManagerProductsPage() {
                     setStockQty(val);
                     if (Number(val) <= 0) setStockAvailable(false);
                   }}
-                  className="input input-bordered"
+                  className="input input-bordered h-11 w-full"
                 />
               </label>
 
@@ -568,10 +566,10 @@ export default function ManagerProductsPage() {
               </button>
             </div>
             <form onSubmit={handleEditSubmit} className="mt-4 space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="form-control">
-                  <span className="label pb-1">
-                    <span className="label-text font-medium">Name</span>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <label className="flex w-full min-w-0 flex-col gap-1.5">
+                  <span className="text-sm font-medium text-base-content">
+                    Name
                   </span>
                   <input
                     type="text"
@@ -579,18 +577,18 @@ export default function ManagerProductsPage() {
                     minLength={2}
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    className="input input-bordered"
+                    className="input input-bordered h-11 w-full"
                   />
                 </label>
 
-                <label className="form-control">
-                  <span className="label pb-1">
-                    <span className="label-text font-medium">Category</span>
+                <label className="flex w-full min-w-0 flex-col gap-1.5">
+                  <span className="text-sm font-medium text-base-content">
+                    Category
                   </span>
                   <select
                     value={editCategory}
                     onChange={(e) => setEditCategory(e.target.value)}
-                    className="select select-bordered"
+                    className="select select-bordered h-11 w-full"
                   >
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
@@ -601,36 +599,36 @@ export default function ManagerProductsPage() {
                 </label>
               </div>
 
-              <label className="form-control w-full">
-                <span className="label pb-1">
-                  <span className="label-text font-medium">Description</span>
+              <label className="flex w-full min-w-0 flex-col gap-1.5">
+                <span className="text-sm font-medium text-base-content">
+                  Description
                 </span>
                 <textarea
-                  rows={2}
+                  rows={3}
                   required
                   minLength={5}
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
-                  className="textarea textarea-bordered"
+                  className="textarea textarea-bordered min-h-24 w-full"
                 />
               </label>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-                <label className="form-control">
-                  <span className="label pb-1">
-                    <span className="label-text font-medium">Unit</span>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+                <label className="flex w-full min-w-0 flex-col gap-1.5">
+                  <span className="text-sm font-medium text-base-content">
+                    Unit
                   </span>
                   <input
                     type="text"
                     required
                     value={editUnit}
                     onChange={(e) => setEditUnit(e.target.value)}
-                    className="input input-bordered"
+                    className="input input-bordered h-11 w-full"
                   />
                 </label>
-                <label className="form-control">
-                  <span className="label pb-1">
-                    <span className="label-text font-medium">Regular (৳)</span>
+                <label className="flex w-full min-w-0 flex-col gap-1.5">
+                  <span className="text-sm font-medium text-base-content">
+                    Regular (৳)
                   </span>
                   <input
                     type="number"
@@ -639,12 +637,12 @@ export default function ManagerProductsPage() {
                     step="0.01"
                     value={editRegularPrice}
                     onChange={(e) => setEditRegularPrice(e.target.value)}
-                    className="input input-bordered"
+                    className="input input-bordered h-11 w-full"
                   />
                 </label>
-                <label className="form-control">
-                  <span className="label pb-1">
-                    <span className="label-text font-medium">Discount (৳)</span>
+                <label className="flex w-full min-w-0 flex-col gap-1.5">
+                  <span className="text-sm font-medium text-base-content">
+                    Discount (৳)
                   </span>
                   <input
                     type="number"
@@ -653,12 +651,12 @@ export default function ManagerProductsPage() {
                     placeholder="None"
                     value={editDiscountPrice}
                     onChange={(e) => setEditDiscountPrice(e.target.value)}
-                    className="input input-bordered"
+                    className="input input-bordered h-11 w-full"
                   />
                 </label>
-                <label className="form-control">
-                  <span className="label pb-1">
-                    <span className="label-text font-medium">Stock</span>
+                <label className="flex w-full min-w-0 flex-col gap-1.5">
+                  <span className="text-sm font-medium text-base-content">
+                    Stock
                   </span>
                   <input
                     type="number"
@@ -667,7 +665,7 @@ export default function ManagerProductsPage() {
                     step={1}
                     value={editStockQty}
                     onChange={(e) => setEditStockQty(e.target.value)}
-                    className="input input-bordered"
+                    className="input input-bordered h-11 w-full"
                   />
                 </label>
               </div>

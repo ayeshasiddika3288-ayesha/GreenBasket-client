@@ -339,14 +339,12 @@ export default function CustomerCheckoutPage() {
           <h2 className="mb-5 text-lg font-bold">1. Delivery Information</h2>
 
           <div className="space-y-4">
-            <label className="form-control w-full">
-              <span className="label pb-1">
-                <span className="label-text font-medium">
-                  Recipient Name *
-                </span>
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Recipient Name *
               </span>
-              <div className="input input-bordered flex w-full items-center gap-2">
-                <UserIcon className="h-4 w-4 text-base-content/50" />
+              <div className="input input-bordered flex h-11 w-full items-center gap-2">
+                <UserIcon className="h-4 w-4 shrink-0 text-base-content/50" />
                 <input
                   type="text"
                   required
@@ -355,19 +353,17 @@ export default function CustomerCheckoutPage() {
                   disabled={Boolean(pendingPaymentOrderGroup)}
                   value={recipientName}
                   onChange={(e) => setRecipientNameInput(e.target.value)}
-                  className="grow"
+                  className="min-w-0 grow"
                 />
               </div>
             </label>
 
-            <label className="form-control w-full">
-              <span className="label pb-1">
-                <span className="label-text font-medium">
-                  Contact Number *
-                </span>
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Contact Number *
               </span>
-              <div className="input input-bordered flex w-full items-center gap-2">
-                <Phone className="h-4 w-4 text-base-content/50" />
+              <div className="input input-bordered flex h-11 w-full items-center gap-2">
+                <Phone className="h-4 w-4 shrink-0 text-base-content/50" />
                 <input
                   type="tel"
                   required
@@ -377,18 +373,16 @@ export default function CustomerCheckoutPage() {
                   placeholder="+880 1700-000000"
                   value={contactNumber}
                   onChange={(e) => setContactNumber(e.target.value)}
-                  className="grow"
+                  className="min-w-0 grow"
                 />
               </div>
             </label>
 
-            <label className="form-control w-full">
-              <span className="label pb-1">
-                <span className="label-text font-medium">
-                  Complete Delivery Address *
-                </span>
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Complete Delivery Address *
               </span>
-              <div className="relative">
+              <div className="relative w-full">
                 <MapPin className="pointer-events-none absolute top-3 left-3.5 h-4 w-4 text-base-content/50" />
                 <textarea
                   rows={3}
@@ -399,16 +393,14 @@ export default function CustomerCheckoutPage() {
                   placeholder="House, Road, Block/Area, City..."
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
-                  className="textarea textarea-bordered w-full pl-10"
+                  className="textarea textarea-bordered min-h-24 w-full pl-10"
                 />
               </div>
             </label>
 
-            <label className="form-control w-full">
-              <span className="label pb-1">
-                <span className="label-text font-medium">
-                  Delivery Instructions (Optional)
-                </span>
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Delivery Instructions (Optional)
               </span>
               <input
                 type="text"
@@ -417,7 +409,7 @@ export default function CustomerCheckoutPage() {
                 placeholder="Call upon arrival, leave at reception, etc."
                 value={deliveryNotes}
                 onChange={(e) => setDeliveryNotes(e.target.value)}
-                className="input input-bordered w-full"
+                className="input input-bordered h-11 w-full"
               />
             </label>
 

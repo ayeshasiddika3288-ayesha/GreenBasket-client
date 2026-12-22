@@ -190,10 +190,10 @@ export default function AddProductPage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text font-medium">Product Name *</span>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Product Name *
               </span>
               <input
                 type="text"
@@ -203,20 +203,20 @@ export default function AddProductPage() {
                 placeholder="Organic Red Tomatoes"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="input input-bordered"
+                className="input input-bordered h-11 w-full"
               />
             </label>
 
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text font-medium">Category *</span>
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Category *
               </span>
               <select
                 required
                 value={category}
                 disabled={loadingMeta || categories.length === 0}
                 onChange={(e) => setCategory(e.target.value)}
-                className="select select-bordered"
+                className="select select-bordered h-11 w-full"
               >
                 {categories.length === 0 ? (
                   <option value="">No active categories available</option>
@@ -231,9 +231,9 @@ export default function AddProductPage() {
             </label>
           </div>
 
-          <label className="form-control w-full">
-            <span className="label pb-1">
-              <span className="label-text font-medium">Description *</span>
+          <label className="flex w-full min-w-0 flex-col gap-1.5">
+            <span className="text-sm font-medium text-base-content">
+              Description *
             </span>
             <textarea
               required
@@ -243,14 +243,14 @@ export default function AddProductPage() {
               placeholder="Describe freshness, origin, and packaging details..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="textarea textarea-bordered"
+              className="textarea textarea-bordered min-h-24 w-full"
             />
           </label>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text font-medium">Unit *</span>
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Unit *
               </span>
               <input
                 type="text"
@@ -258,13 +258,13 @@ export default function AddProductPage() {
                 placeholder="1 kg / 500 ml"
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="input input-bordered"
+                className="input input-bordered h-11 w-full"
               />
             </label>
 
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text font-medium">Regular Price (৳) *</span>
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Regular Price (৳) *
               </span>
               <input
                 type="number"
@@ -273,15 +273,13 @@ export default function AddProductPage() {
                 step="0.01"
                 value={regularPrice}
                 onChange={(e) => setRegularPrice(e.target.value)}
-                className="input input-bordered"
+                className="input input-bordered h-11 w-full"
               />
             </label>
 
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text font-medium">
-                  Discount Price (৳)
-                </span>
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Discount Price (৳)
               </span>
               <input
                 type="number"
@@ -290,22 +288,20 @@ export default function AddProductPage() {
                 placeholder="Optional"
                 value={discountPrice}
                 onChange={(e) => setDiscountPrice(e.target.value)}
-                className="input input-bordered"
+                className="input input-bordered h-11 w-full"
               />
               {discountPrice.trim() &&
                 regularPrice.trim() &&
                 Number(discountPrice) > Number(regularPrice) && (
-                  <span className="label pt-1">
-                    <span className="label-text-alt text-error">
-                      Must be ≤ regular price
-                    </span>
+                  <span className="text-xs text-error">
+                    Must be ≤ regular price
                   </span>
                 )}
             </label>
 
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text font-medium">Stock Qty *</span>
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Stock Qty *
               </span>
               <input
                 type="number"
@@ -314,14 +310,14 @@ export default function AddProductPage() {
                 step={1}
                 value={stockQuantity}
                 onChange={(e) => setStockQuantity(e.target.value)}
-                className="input input-bordered"
+                className="input input-bordered h-11 w-full"
               />
             </label>
           </div>
 
           {/* Product Image Upload */}
           <div className="space-y-2">
-            <span className="text-sm font-medium text-base-content">
+            <span className="block text-sm font-medium text-base-content">
               Product Image Upload (JPEG, PNG, WebP, AVIF — Max 5 MB) *
             </span>
             <div className="flex flex-col gap-4 rounded-2xl border border-dashed border-base-300 bg-base-200/50 p-4 sm:flex-row sm:items-center">
@@ -365,7 +361,7 @@ export default function AddProductPage() {
             <button
               type="submit"
               disabled={submitting || categories.length === 0}
-              className="btn btn-primary gap-2"
+              className="btn btn-primary w-full gap-2 sm:w-auto"
             >
               {submitting ? (
                 <>

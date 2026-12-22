@@ -397,14 +397,14 @@ export default function ManageStoreManagersPage() {
             </p>
 
             <div className="mt-4 space-y-4">
-              <label className="form-control w-full">
-                <span className="label pb-1">
-                  <span className="label-text font-medium">Select Store</span>
+              <label className="flex w-full min-w-0 flex-col gap-1.5">
+                <span className="text-sm font-medium text-base-content">
+                  Select Store
                 </span>
                 <select
                   value={selectedStoreId}
                   onChange={(e) => setSelectedStoreId(e.target.value)}
-                  className="select select-bordered w-full"
+                  className="select select-bordered h-11 w-full"
                 >
                   <option value="">-- Unassign Store --</option>
                   {stores.map((store) => (

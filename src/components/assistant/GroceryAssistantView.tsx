@@ -253,11 +253,9 @@ export function GroceryAssistantView() {
       {/* Optional Preferences Panel */}
       {showPrefs && (
         <div className="mb-4 grid grid-cols-1 gap-3 rounded-2xl border border-base-300 bg-base-100 p-4 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="form-control">
-            <span className="label pb-1">
-              <span className="label-text text-xs font-semibold">
-                Budget (৳ BDT)
-              </span>
+          <label className="flex w-full min-w-0 flex-col gap-1.5">
+            <span className="text-xs font-semibold text-base-content">
+              Budget (৳ BDT)
             </span>
             <input
               type="number"
@@ -265,14 +263,12 @@ export function GroceryAssistantView() {
               placeholder="e.g. 2500"
               value={budget}
               onChange={(e) => setBudget(e.target.value)}
-              className="input input-bordered input-sm"
+              className="input input-bordered input-sm h-9 w-full"
             />
           </label>
-          <label className="form-control">
-            <span className="label pb-1">
-              <span className="label-text text-xs font-semibold">
-                Household Size
-              </span>
+          <label className="flex w-full min-w-0 flex-col gap-1.5">
+            <span className="text-xs font-semibold text-base-content">
+              Household Size
             </span>
             <input
               type="number"
@@ -281,14 +277,12 @@ export function GroceryAssistantView() {
               placeholder="e.g. 4"
               value={householdSize}
               onChange={(e) => setHouseholdSize(e.target.value)}
-              className="input input-bordered input-sm"
+              className="input input-bordered input-sm h-9 w-full"
             />
           </label>
-          <label className="form-control">
-            <span className="label pb-1">
-              <span className="label-text text-xs font-semibold">
-                Dietary Preference
-              </span>
+          <label className="flex w-full min-w-0 flex-col gap-1.5">
+            <span className="text-xs font-semibold text-base-content">
+              Dietary Preference
             </span>
             <input
               type="text"
@@ -296,14 +290,12 @@ export function GroceryAssistantView() {
               placeholder="e.g. vegetarian, low-oil"
               value={dietary}
               onChange={(e) => setDietary(e.target.value)}
-              className="input input-bordered input-sm"
+              className="input input-bordered input-sm h-9 w-full"
             />
           </label>
-          <label className="form-control">
-            <span className="label pb-1">
-              <span className="label-text text-xs font-semibold">
-                Duration (Days)
-              </span>
+          <label className="flex w-full min-w-0 flex-col gap-1.5">
+            <span className="text-xs font-semibold text-base-content">
+              Duration (Days)
             </span>
             <input
               type="number"
@@ -311,7 +303,7 @@ export function GroceryAssistantView() {
               max={30}
               value={durationDays}
               onChange={(e) => setDurationDays(e.target.value)}
-              className="input input-bordered input-sm"
+              className="input input-bordered input-sm h-9 w-full"
             />
           </label>
         </div>

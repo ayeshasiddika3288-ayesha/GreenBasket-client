@@ -144,12 +144,12 @@ export default function ManagerProfilePage() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <label className="form-control w-full">
-            <span className="label pb-1">
-              <span className="label-text font-medium">Display Name</span>
+          <label className="flex w-full min-w-0 flex-col gap-1.5">
+            <span className="text-sm font-medium text-base-content">
+              Display Name
             </span>
-            <div className="input input-bordered flex w-full items-center gap-2">
-              <UserIcon className="h-4 w-4 text-base-content/50" />
+            <div className="input input-bordered flex h-11 w-full items-center gap-2">
+              <UserIcon className="h-4 w-4 shrink-0 text-base-content/50" />
               <input
                 type="text"
                 required
@@ -157,58 +157,58 @@ export default function ManagerProfilePage() {
                 maxLength={100}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="grow"
+                className="min-w-0 grow"
               />
             </div>
           </label>
 
-          <label className="form-control w-full">
-            <span className="label pb-1">
-              <span className="label-text font-medium">Photo URL</span>
+          <label className="flex w-full min-w-0 flex-col gap-1.5">
+            <span className="text-sm font-medium text-base-content">
+              Photo URL
             </span>
-            <div className="input input-bordered flex w-full items-center gap-2">
-              <ImageIcon className="h-4 w-4 text-base-content/50" />
+            <div className="input input-bordered flex h-11 w-full items-center gap-2">
+              <ImageIcon className="h-4 w-4 shrink-0 text-base-content/50" />
               <input
                 type="url"
                 placeholder="https://..."
                 value={photoURL}
                 onChange={(e) => setPhotoURL(e.target.value)}
-                className="grow"
+                className="min-w-0 grow"
               />
             </div>
           </label>
 
           <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text text-xs font-medium text-base-content/60">
-                  Email (Read-only)
-                </span>
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-xs font-medium text-base-content/65">
+                Email (Read-only)
               </span>
               <input
                 type="text"
                 disabled
                 value={profile.email}
-                className="input input-bordered input-sm bg-base-200"
+                className="input input-bordered input-sm h-10 w-full bg-base-200"
               />
             </label>
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text text-xs font-medium text-base-content/60">
-                  Assigned Store (Read-only)
-                </span>
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-xs font-medium text-base-content/65">
+                Assigned Store (Read-only)
               </span>
               <input
                 type="text"
                 disabled
                 value={profile.assignedStore?.name || "Unassigned"}
-                className="input input-bordered input-sm bg-base-200"
+                className="input input-bordered input-sm h-10 w-full bg-base-200"
               />
             </label>
           </div>
 
           <div className="pt-2">
-            <button type="submit" disabled={saving} className="btn btn-primary">
+            <button
+              type="submit"
+              disabled={saving}
+              className="btn btn-primary w-full sm:w-auto"
+            >
               {saving ? "Saving..." : "Update Profile"}
             </button>
           </div>

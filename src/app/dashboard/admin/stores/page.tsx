@@ -433,11 +433,11 @@ export default function ManageStoresPage() {
               </button>
             </div>
 
-            <form onSubmit={handleFormSubmit} className="mt-4 space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="form-control">
-                  <span className="label pb-1">
-                    <span className="label-text font-medium">Store Name *</span>
+            <form onSubmit={handleFormSubmit} className="mt-5 space-y-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <label className="flex w-full min-w-0 flex-col gap-1.5">
+                  <span className="text-sm font-medium text-base-content">
+                    Store Name *
                   </span>
                   <input
                     type="text"
@@ -447,22 +447,20 @@ export default function ManageStoresPage() {
                     onChange={(e) =>
                       setFormState((s) => ({ ...s, name: e.target.value }))
                     }
-                    className="input input-bordered"
+                    className="input input-bordered h-11 w-full"
                   />
                 </label>
 
-                <label className="form-control">
-                  <span className="label pb-1">
-                    <span className="label-text font-medium">
-                      Assign Store Manager
-                    </span>
+                <label className="flex w-full min-w-0 flex-col gap-1.5">
+                  <span className="text-sm font-medium text-base-content">
+                    Assign Store Manager
                   </span>
                   <select
                     value={formState.managerId}
                     onChange={(e) =>
                       setFormState((s) => ({ ...s, managerId: e.target.value }))
                     }
-                    className="select select-bordered"
+                    className="select select-bordered h-11 w-full"
                   >
                     <option value="">-- Unassigned --</option>
                     {managers.map((mgr) => (
@@ -474,24 +472,24 @@ export default function ManageStoresPage() {
                 </label>
               </div>
 
-              <label className="form-control w-full">
-                <span className="label pb-1">
-                  <span className="label-text font-medium">Description</span>
+              <label className="flex w-full min-w-0 flex-col gap-1.5">
+                <span className="text-sm font-medium text-base-content">
+                  Description
                 </span>
                 <textarea
-                  rows={2}
+                  rows={3}
                   value={formState.description}
                   onChange={(e) =>
                     setFormState((s) => ({ ...s, description: e.target.value }))
                   }
-                  className="textarea textarea-bordered"
+                  className="textarea textarea-bordered min-h-24 w-full"
                 />
               </label>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="form-control">
-                  <span className="label pb-1">
-                    <span className="label-text font-medium">Logo URL</span>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <label className="flex w-full min-w-0 flex-col gap-1.5">
+                  <span className="text-sm font-medium text-base-content">
+                    Logo URL
                   </span>
                   <input
                     type="url"
@@ -500,13 +498,13 @@ export default function ManageStoresPage() {
                     onChange={(e) =>
                       setFormState((s) => ({ ...s, logo: e.target.value }))
                     }
-                    className="input input-bordered"
+                    className="input input-bordered h-11 w-full"
                   />
                 </label>
 
-                <label className="form-control">
-                  <span className="label pb-1">
-                    <span className="label-text font-medium">Contact Phone</span>
+                <label className="flex w-full min-w-0 flex-col gap-1.5">
+                  <span className="text-sm font-medium text-base-content">
+                    Contact Phone
                   </span>
                   <input
                     type="text"
@@ -514,15 +512,15 @@ export default function ManageStoresPage() {
                     onChange={(e) =>
                       setFormState((s) => ({ ...s, phone: e.target.value }))
                     }
-                    className="input input-bordered"
+                    className="input input-bordered h-11 w-full"
                   />
                 </label>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <label className="form-control">
-                  <span className="label pb-1">
-                    <span className="label-text font-medium">Area</span>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <label className="flex w-full min-w-0 flex-col gap-1.5">
+                  <span className="text-sm font-medium text-base-content">
+                    Area
                   </span>
                   <input
                     type="text"
@@ -530,12 +528,12 @@ export default function ManageStoresPage() {
                     onChange={(e) =>
                       setFormState((s) => ({ ...s, area: e.target.value }))
                     }
-                    className="input input-bordered"
+                    className="input input-bordered h-11 w-full"
                   />
                 </label>
-                <label className="form-control">
-                  <span className="label pb-1">
-                    <span className="label-text font-medium">City</span>
+                <label className="flex w-full min-w-0 flex-col gap-1.5">
+                  <span className="text-sm font-medium text-base-content">
+                    City
                   </span>
                   <input
                     type="text"
@@ -543,12 +541,12 @@ export default function ManageStoresPage() {
                     onChange={(e) =>
                       setFormState((s) => ({ ...s, city: e.target.value }))
                     }
-                    className="input input-bordered"
+                    className="input input-bordered h-11 w-full"
                   />
                 </label>
-                <label className="form-control">
-                  <span className="label pb-1">
-                    <span className="label-text font-medium">Contact Email</span>
+                <label className="flex w-full min-w-0 flex-col gap-1.5">
+                  <span className="text-sm font-medium text-base-content">
+                    Contact Email
                   </span>
                   <input
                     type="email"
@@ -556,7 +554,7 @@ export default function ManageStoresPage() {
                     onChange={(e) =>
                       setFormState((s) => ({ ...s, email: e.target.value }))
                     }
-                    className="input input-bordered"
+                    className="input input-bordered h-11 w-full"
                   />
                 </label>
               </div>

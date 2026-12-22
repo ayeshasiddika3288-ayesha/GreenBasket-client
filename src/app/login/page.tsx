@@ -105,12 +105,12 @@ function LoginFormContent() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <label className="form-control w-full">
-              <span className="label pb-1">
-                <span className="label-text font-medium">Email Address</span>
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Email Address
               </span>
-              <div className="input input-bordered flex w-full items-center gap-2">
-                <Mail className="h-4 w-4 text-base-content/50" />
+              <div className="input input-bordered flex h-11 w-full items-center gap-2">
+                <Mail className="h-4 w-4 shrink-0 text-base-content/50" />
                 <input
                   type="email"
                   required
@@ -118,14 +118,16 @@ function LoginFormContent() {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="grow"
+                  className="min-w-0 grow"
                 />
               </div>
             </label>
 
-            <label className="form-control w-full">
-              <div className="label pb-1">
-                <span className="label-text font-medium">Password</span>
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium text-base-content">
+                  Password
+                </span>
                 <button
                   type="button"
                   onClick={() =>
@@ -133,13 +135,13 @@ function LoginFormContent() {
                       "Password recovery will be connected to email verification in an upcoming release."
                     )
                   }
-                  className="label-text-alt link link-primary text-xs"
+                  className="link link-primary text-xs font-medium"
                 >
                   Forgot Password?
                 </button>
-              </div>
-              <div className="input input-bordered flex w-full items-center gap-2">
-                <Lock className="h-4 w-4 text-base-content/50" />
+              </span>
+              <div className="input input-bordered flex h-11 w-full items-center gap-2">
+                <Lock className="h-4 w-4 shrink-0 text-base-content/50" />
                 <input
                   type="password"
                   required
@@ -147,7 +149,7 @@ function LoginFormContent() {
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="grow"
+                  className="min-w-0 grow"
                 />
               </div>
             </label>

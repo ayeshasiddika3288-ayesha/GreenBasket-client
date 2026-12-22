@@ -134,12 +134,12 @@ export default function RegisterPage() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <label className="form-control w-full">
-                <span className="label pb-1">
-                  <span className="label-text font-medium">Full Name</span>
+              <label className="flex w-full min-w-0 flex-col gap-1.5">
+                <span className="text-sm font-medium text-base-content">
+                  Full Name
                 </span>
-                <div className="input input-bordered flex w-full items-center gap-2">
-                  <UserIcon className="h-4 w-4 text-base-content/50" />
+                <div className="input input-bordered flex h-11 w-full items-center gap-2">
+                  <UserIcon className="h-4 w-4 shrink-0 text-base-content/50" />
                   <input
                     type="text"
                     required
@@ -147,17 +147,17 @@ export default function RegisterPage() {
                     placeholder="Ayesha Rahman"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="grow"
+                    className="min-w-0 grow"
                   />
                 </div>
               </label>
 
-              <label className="form-control w-full">
-                <span className="label pb-1">
-                  <span className="label-text font-medium">Email Address</span>
+              <label className="flex w-full min-w-0 flex-col gap-1.5">
+                <span className="text-sm font-medium text-base-content">
+                  Email Address
                 </span>
-                <div className="input input-bordered flex w-full items-center gap-2">
-                  <Mail className="h-4 w-4 text-base-content/50" />
+                <div className="input input-bordered flex h-11 w-full items-center gap-2">
+                  <Mail className="h-4 w-4 shrink-0 text-base-content/50" />
                   <input
                     type="email"
                     required
@@ -165,37 +165,35 @@ export default function RegisterPage() {
                     placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="grow"
+                    className="min-w-0 grow"
                   />
                 </div>
               </label>
 
-              <label className="form-control w-full">
-                <span className="label pb-1">
-                  <span className="label-text font-medium">
-                    Photo URL <span className="text-base-content/50">(Optional)</span>
-                  </span>
+              <label className="flex w-full min-w-0 flex-col gap-1.5">
+                <span className="text-sm font-medium text-base-content">
+                  Photo URL <span className="text-base-content/50">(Optional)</span>
                 </span>
-                <div className="input input-bordered flex w-full items-center gap-2">
-                  <ImageIcon className="h-4 w-4 text-base-content/50" />
+                <div className="input input-bordered flex h-11 w-full items-center gap-2">
+                  <ImageIcon className="h-4 w-4 shrink-0 text-base-content/50" />
                   <input
                     type="url"
                     placeholder="https://example.com/avatar.jpg"
                     value={photoURL}
                     onChange={(e) => setPhotoURL(e.target.value)}
-                    className="grow"
+                    className="min-w-0 grow"
                   />
                 </div>
               </label>
 
-              <label className="form-control w-full">
-                <span className="label pb-1">
-                  <span className="label-text font-medium">Account Role</span>
+              <label className="flex w-full min-w-0 flex-col gap-1.5">
+                <span className="text-sm font-medium text-base-content">
+                  Account Role
                 </span>
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value as PublicRegisterRole)}
-                  className="select select-bordered w-full"
+                  className="select select-bordered h-11 w-full"
                 >
                   <option value="customer">Normal User (Customer)</option>
                   <option value="store_manager">
@@ -204,12 +202,12 @@ export default function RegisterPage() {
                 </select>
               </label>
 
-              <label className="form-control w-full">
-                <span className="label pb-1">
-                  <span className="label-text font-medium">Password</span>
+              <label className="flex w-full min-w-0 flex-col gap-1.5">
+                <span className="text-sm font-medium text-base-content">
+                  Password
                 </span>
-                <div className="input input-bordered flex w-full items-center gap-2">
-                  <Lock className="h-4 w-4 text-base-content/50" />
+                <div className="input input-bordered flex h-11 w-full items-center gap-2">
+                  <Lock className="h-4 w-4 shrink-0 text-base-content/50" />
                   <input
                     type="password"
                     required
@@ -223,20 +221,14 @@ export default function RegisterPage() {
                         setPasswordError(validatePasswordStrength(val));
                       }
                     }}
-                    className="grow"
+                    className="min-w-0 grow"
                   />
                 </div>
                 {passwordError ? (
-                  <span className="label pt-1">
-                    <span className="label-text-alt text-error">
-                      {passwordError}
-                    </span>
-                  </span>
+                  <span className="text-xs text-error">{passwordError}</span>
                 ) : (
-                  <span className="label pt-1">
-                    <span className="label-text-alt text-base-content/60">
-                      Must include uppercase, lowercase, and at least 6 characters.
-                    </span>
+                  <span className="text-xs text-base-content/60">
+                    Must include uppercase, lowercase, and at least 6 characters.
                   </span>
                 )}
               </label>
