@@ -201,19 +201,21 @@ export default function ManagerMyStorePage() {
 
       {/* Edit Safe Store Fields */}
       <section className="card border border-base-300 bg-base-100 p-6 shadow-xs sm:p-8">
-        <div className="mb-5">
-          <h2 className="text-lg font-bold">Update Store Information</h2>
-          <p className="text-xs text-base-content/65">
+        <div className="mb-6 border-b border-base-200 pb-4">
+          <h2 className="text-lg font-bold text-base-content">
+            Update Store Information
+          </h2>
+          <p className="mt-1 text-xs text-base-content/65">
             Store activation status and manager ownership are controlled by
             Administrators only.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text font-medium">Store Name</span>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Store Name
               </span>
               <input
                 type="text"
@@ -221,104 +223,109 @@ export default function ManagerMyStorePage() {
                 minLength={2}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="input input-bordered"
+                className="input input-bordered h-11 w-full"
               />
             </label>
 
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text font-medium">Store Logo URL</span>
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Store Logo URL
               </span>
               <input
                 type="url"
                 placeholder="https://..."
                 value={logo}
                 onChange={(e) => setLogo(e.target.value)}
-                className="input input-bordered"
+                className="input input-bordered h-11 w-full"
               />
             </label>
           </div>
 
-          <label className="form-control w-full">
-            <span className="label pb-1">
-              <span className="label-text font-medium">Description</span>
+          <label className="flex w-full min-w-0 flex-col gap-1.5">
+            <span className="text-sm font-medium text-base-content">
+              Description
             </span>
             <textarea
-              rows={2}
+              rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="textarea textarea-bordered"
+              className="textarea textarea-bordered min-h-24 w-full"
             />
           </label>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text font-medium">Street</span>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Street
               </span>
               <input
                 type="text"
                 value={street}
                 onChange={(e) => setStreet(e.target.value)}
-                className="input input-bordered"
+                className="input input-bordered h-11 w-full"
               />
             </label>
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text font-medium">Area</span>
+
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Area
               </span>
               <input
                 type="text"
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
-                className="input input-bordered"
+                className="input input-bordered h-11 w-full"
               />
             </label>
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text font-medium">City</span>
+
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                City
               </span>
               <input
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="input input-bordered"
+                className="input input-bordered h-11 w-full"
               />
             </label>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text font-medium">Contact Phone</span>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Contact Phone
               </span>
               <input
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="input input-bordered"
+                className="input input-bordered h-11 w-full"
               />
             </label>
-            <label className="form-control">
-              <span className="label pb-1">
-                <span className="label-text font-medium">Contact Email</span>
+
+            <label className="flex w-full min-w-0 flex-col gap-1.5">
+              <span className="text-sm font-medium text-base-content">
+                Contact Email
               </span>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="input input-bordered"
+                className="input input-bordered h-11 w-full"
               />
             </label>
           </div>
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="btn btn-primary btn-sm"
-          >
-            {saving ? "Saving..." : "Save Store Info"}
-          </button>
+          <div className="flex justify-end border-t border-base-200 pt-4">
+            <button
+              type="submit"
+              disabled={saving}
+              className="btn btn-primary w-full sm:w-auto"
+            >
+              {saving ? "Saving..." : "Save Store Info"}
+            </button>
+          </div>
         </form>
       </section>
 
