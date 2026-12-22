@@ -43,6 +43,7 @@ export default function CustomerCheckoutPage() {
   const recipientName = recipientNameInput ?? user?.name ?? "";
   const [contactNumber, setContactNumber] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [postcode, setPostcode] = useState("");
   const [deliveryNotes, setDeliveryNotes] = useState("");
   const [paymentMethod, setPaymentMethod] =
     useState<GatewayMethod>("sslcommerz");
@@ -84,6 +85,12 @@ export default function CustomerCheckoutPage() {
         showToast(msg, "error");
         return;
       }
+      if (!/^[A-Za-z0-9\s-]{3,12}$/.test(postcode.trim())) {
+        const msg = "Please provide a valid postcode (e.g. 1205).";
+        setCheckoutError(msg);
+        showToast(msg, "error");
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -97,6 +104,7 @@ export default function CustomerCheckoutPage() {
           recipientName: recipientName.trim(),
           contactNumber: contactNumber.trim(),
           deliveryAddress: deliveryAddress.trim(),
+          postcode: postcode.trim(),
           deliveryNotes: deliveryNotes.trim(),
           idempotencyKey,
         });
@@ -358,25 +366,44 @@ export default function CustomerCheckoutPage() {
               </div>
             </label>
 
-            <label className="flex w-full min-w-0 flex-col gap-1.5">
-              <span className="text-sm font-medium text-base-content">
-                Contact Number *
-              </span>
-              <div className="input input-bordered flex h-11 w-full items-center gap-2">
-                <Phone className="h-4 w-4 shrink-0 text-base-content/50" />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <label className="flex w-full min-w-0 flex-col gap-1.5">
+                <span className="text-sm font-medium text-base-content">
+                  Contact Number *
+                </span>
+                <div className="input input-bordered flex h-11 w-full items-center gap-2">
+                  <Phone className="h-4 w-4 shrink-0 text-base-content/50" />
+                  <input
+                    type="tel"
+                    required
+                    minLength={6}
+                    maxLength={25}
+                    disabled={Boolean(pendingPaymentOrderGroup)}
+                    placeholder="+880 1700-000000"
+                    value={contactNumber}
+                    onChange={(e) => setContactNumber(e.target.value)}
+                    className="min-w-0 grow"
+                  />
+                </div>
+              </label>
+
+              <label className="flex w-full min-w-0 flex-col gap-1.5">
+                <span className="text-sm font-medium text-base-content">
+                  Postcode *
+                </span>
                 <input
-                  type="tel"
+                  type="text"
                   required
-                  minLength={6}
-                  maxLength={25}
+                  minLength={3}
+                  maxLength={12}
                   disabled={Boolean(pendingPaymentOrderGroup)}
-                  placeholder="+880 1700-000000"
-                  value={contactNumber}
-                  onChange={(e) => setContactNumber(e.target.value)}
-                  className="min-w-0 grow"
+                  placeholder="1205"
+                  value={postcode}
+                  onChange={(e) => setPostcode(e.target.value)}
+                  className="input input-bordered h-11 w-full"
                 />
-              </div>
-            </label>
+              </label>
+            </div>
 
             <label className="flex w-full min-w-0 flex-col gap-1.5">
               <span className="text-sm font-medium text-base-content">

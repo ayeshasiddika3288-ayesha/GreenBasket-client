@@ -86,6 +86,7 @@ export interface DeliveryInfo {
   recipientName: string;
   contactNumber: string;
   deliveryAddress: string;
+  postcode?: string;
   deliveryNotes?: string;
 }
 
@@ -148,6 +149,7 @@ export interface CheckoutPayload {
   recipientName: string;
   contactNumber: string;
   deliveryAddress: string;
+  postcode: string;
   deliveryNotes?: string;
   idempotencyKey?: string;
 }

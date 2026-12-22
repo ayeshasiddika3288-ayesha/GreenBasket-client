@@ -440,6 +440,11 @@ export default function CustomerOrdersPage() {
                 <p className="text-base-content/75">
                   {detailOrder.deliveryInfo.deliveryAddress}
                 </p>
+                {detailOrder.deliveryInfo.postcode && (
+                  <p className="text-xs text-base-content/65">
+                    Postcode: {detailOrder.deliveryInfo.postcode}
+                  </p>
+                )}
                 {detailOrder.deliveryInfo.deliveryNotes && (
                   <p className="mt-1 italic text-base-content/65">
                     Note: {detailOrder.deliveryInfo.deliveryNotes}

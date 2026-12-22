@@ -409,6 +409,11 @@ export default function ManagerOrdersPage() {
                 <p className="text-base-content/75">
                   {detailOrder.deliveryInfo.deliveryAddress}
                 </p>
+                {detailOrder.deliveryInfo.postcode && (
+                  <p className="text-xs text-base-content/65">
+                    Postcode: {detailOrder.deliveryInfo.postcode}
+                  </p>
+                )}
               </div>
 
               <div className="divide-y divide-base-300 rounded-xl border border-base-300">
