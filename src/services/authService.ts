@@ -5,9 +5,30 @@ import type { ApiResponse } from "@/types/common";
 export function registerRequest(
   payload: RegisterPayload
 ): Promise<ApiResponse<{ user: AuthUser }>> {
+  if (payload.photoFile) {
+    const formData = new FormData();
+    formData.append("name", payload.name);
+    formData.append("email", payload.email);
+    formData.append("password", payload.password);
+    formData.append("role", payload.role);
+    formData.append("photoURL", "");
+    formData.append("photo", payload.photoFile);
+
+    return apiRequest<ApiResponse<{ user: AuthUser }>>("/auth/register", {
+      method: "POST",
+      body: formData,
+    });
+  }
+
   return apiRequest<ApiResponse<{ user: AuthUser }>>("/auth/register", {
     method: "POST",
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      name: payload.name,
+      email: payload.email,
+      photoURL: payload.photoURL,
+      password: payload.password,
+      role: payload.role,
+    }),
   });
 }
 

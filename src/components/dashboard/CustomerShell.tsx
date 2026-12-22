@@ -61,6 +61,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -221,8 +222,18 @@ export function CustomerShell({ children }: { children: ReactNode }) {
                 tabIndex={0}
                 className="btn btn-ghost gap-2 rounded-full border border-base-300 px-3"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/15 text-primary">
-                  <UserIcon className="h-4 w-4" />
+                <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-primary/15 text-primary">
+                  {user?.photoURL && failedAvatarUrl !== user.photoURL ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={user.photoURL}
+                      alt={user.name || "Customer"}
+                      onError={() => setFailedAvatarUrl(user.photoURL || null)}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <UserIcon className="h-4 w-4" />
+                  )}
                 </span>
                 <span className="hidden max-w-36 truncate text-sm font-semibold sm:inline">
                   {user?.name || "Customer"}

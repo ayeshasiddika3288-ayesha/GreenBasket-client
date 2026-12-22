@@ -24,6 +24,7 @@ function NavbarInner() {
   const router = useRouter();
   const pathname = usePathname();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -182,11 +183,12 @@ function NavbarInner() {
                 className="btn btn-ghost gap-2 rounded-full border border-base-300 px-3"
               >
                 <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-primary/15 text-primary">
-                  {user.photoURL ? (
+                  {user.photoURL && failedAvatarUrl !== user.photoURL ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={user.photoURL}
                       alt={user.name}
+                      onError={() => setFailedAvatarUrl(user.photoURL || null)}
                       className="h-full w-full object-cover"
                     />
                   ) : (

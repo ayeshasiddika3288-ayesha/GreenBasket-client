@@ -3,7 +3,6 @@
 import {
   AlertCircle,
   CheckCircle2,
-  Image as ImageIcon,
   Lock,
   Mail,
   User as UserIcon,
@@ -14,6 +13,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import {
+  ProfilePhotoField,
+  isValidHttpPhotoUrl,
+  type PhotoInputMode,
+} from "@/components/ui/ProfilePhotoField";
 import { useAuth } from "@/providers/AuthProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { ApiClientError } from "@/services/apiClient";
@@ -31,7 +35,10 @@ export default function RegisterPage() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [photoMode, setPhotoMode] = useState<PhotoInputMode>("upload");
   const [photoURL, setPhotoURL] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<PublicRegisterRole>("customer");
 
@@ -46,6 +53,14 @@ export default function RegisterPage() {
     });
   }, []);
 
+  const handlePhotoModeChange = (nextMode: PhotoInputMode) => {
+    setPhotoMode(nextMode);
+    setPhotoError(null);
+    if (nextMode === "upload") {
+      setPhotoURL("");
+    }
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setErrorMessage(null);
@@ -56,14 +71,30 @@ export default function RegisterPage() {
       setPasswordError(strengthError);
       return;
     }
+    if (photoError) {
+      setErrorMessage(photoError);
+      showToast(photoError, "error");
+      return;
+    }
+    if (photoMode === "url" && photoURL.trim() && !isValidHttpPhotoUrl(photoURL)) {
+      const msg = "Photo URL must be a valid http(s) URL.";
+      setPhotoError(msg);
+      setErrorMessage(msg);
+      showToast(msg, "error");
+      return;
+    }
     setPasswordError(null);
     setSubmitting(true);
+
+    const activePhotoFile = photoMode === "upload" ? photoFile : null;
+    const activePhotoURL = photoMode === "url" ? photoURL.trim() : "";
 
     try {
       const result = await register({
         name: name.trim(),
         email: email.trim(),
-        photoURL: photoURL.trim(),
+        photoURL: activePhotoURL,
+        photoFile: activePhotoFile,
         password,
         role,
       });
@@ -170,21 +201,18 @@ export default function RegisterPage() {
                 </div>
               </label>
 
-              <label className="flex w-full min-w-0 flex-col gap-1.5">
-                <span className="text-sm font-medium text-base-content">
-                  Photo URL <span className="text-base-content/50">(Optional)</span>
-                </span>
-                <div className="input input-bordered flex h-11 w-full items-center gap-2">
-                  <ImageIcon className="h-4 w-4 shrink-0 text-base-content/50" />
-                  <input
-                    type="url"
-                    placeholder="https://example.com/avatar.jpg"
-                    value={photoURL}
-                    onChange={(e) => setPhotoURL(e.target.value)}
-                    className="min-w-0 grow"
-                  />
-                </div>
-              </label>
+              <ProfilePhotoField
+                label="Profile Photo (Optional)"
+                mode={photoMode}
+                photoURL={photoURL}
+                photoFile={photoFile}
+                disabled={submitting}
+                error={photoError}
+                onModeChange={handlePhotoModeChange}
+                onPhotoURLChange={setPhotoURL}
+                onPhotoFileChange={setPhotoFile}
+                onValidationError={setPhotoError}
+              />
 
               <label className="flex w-full min-w-0 flex-col gap-1.5">
                 <span className="text-sm font-medium text-base-content">
@@ -241,7 +269,9 @@ export default function RegisterPage() {
                 {submitting ? (
                   <>
                     <span className="loading loading-spinner loading-sm" />
-                    Creating account...
+                    {photoFile
+                      ? "Uploading photo & creating account..."
+                      : "Creating account..."}
                   </>
                 ) : (
                   "Register"

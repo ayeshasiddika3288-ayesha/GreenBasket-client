@@ -1,7 +1,12 @@
 "use client";
 
-import { Image as ImageIcon, User as UserIcon } from "lucide-react";
+import { AlertCircle, User as UserIcon } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
+import {
+  ProfilePhotoField,
+  isValidHttpPhotoUrl,
+  type PhotoInputMode,
+} from "@/components/ui/ProfilePhotoField";
 import { ErrorState } from "@/components/ui/StateFeedback";
 import { useAuth } from "@/providers/AuthProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -18,7 +23,15 @@ export default function CustomerProfilePage() {
 
   const [profile, setProfile] = useState<AuthUser | null>(null);
   const [name, setName] = useState("");
+  const [photoMode, setPhotoMode] = useState<PhotoInputMode>("upload");
   const [photoURL, setPhotoURL] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoRemoved, setPhotoRemoved] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [failedHeaderPhoto, setFailedHeaderPhoto] = useState<string | null>(
+    null
+  );
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,6 +47,8 @@ export default function CustomerProfilePage() {
           setProfile(loaded);
           setName(loaded.name);
           setPhotoURL(loaded.photoURL || "");
+          setPhotoMode(loaded.photoURL ? "url" : "upload");
+          setPhotoRemoved(false);
           setError(null);
         }
       } catch (err) {
@@ -57,27 +72,72 @@ export default function CustomerProfilePage() {
     };
   }, []);
 
+  const handlePhotoModeChange = (nextMode: PhotoInputMode) => {
+    setPhotoMode(nextMode);
+    setPhotoError(null);
+
+    if (nextMode === "upload") {
+      // Discard any unsaved or invalid typed URL when switching back to PC upload.
+      if (!photoRemoved) {
+        setPhotoURL(profile?.photoURL || "");
+      }
+    }
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setSaveError(null);
+
+    if (photoError) {
+      setSaveError(photoError);
+      showToast(photoError, "error");
+      return;
+    }
+
+    if (
+      photoMode === "url" &&
+      photoURL.trim() &&
+      !isValidHttpPhotoUrl(photoURL)
+    ) {
+      const msg = "Photo URL must be a valid http(s) URL.";
+      setPhotoError(msg);
+      setSaveError(msg);
+      showToast(msg, "error");
+      return;
+    }
+
     setSaving(true);
 
+    const activePhotoFile = photoMode === "upload" ? photoFile : null;
+    const payload =
+      photoMode === "upload"
+        ? activePhotoFile
+          ? { name: name.trim(), photoFile: activePhotoFile }
+          : photoRemoved
+            ? { name: name.trim(), photoURL: "" }
+            : { name: name.trim() }
+        : { name: name.trim(), photoURL: photoURL.trim() };
+
     try {
-      const res = await updateCustomerProfileRequest({
-        name: name.trim(),
-        photoURL: photoURL.trim(),
-      });
+      const res = await updateCustomerProfileRequest(payload);
       if (res.data?.profile) {
-        setProfile(res.data.profile);
+        const updatedProfile = res.data.profile;
+        setProfile(updatedProfile);
+        setName(updatedProfile.name);
+        setPhotoURL(updatedProfile.photoURL || "");
+        setPhotoRemoved(false);
+        setFailedHeaderPhoto(null);
       }
+      setPhotoFile(null);
       await refreshUser();
       showToast("Profile updated successfully.", "success");
     } catch (err) {
-      showToast(
+      const message =
         err instanceof ApiClientError
           ? err.message
-          : "Failed to update profile.",
-        "error"
-      );
+          : "Failed to update profile.";
+      setSaveError(message);
+      showToast(message, "error");
     } finally {
       setSaving(false);
     }
@@ -114,11 +174,12 @@ export default function CustomerProfilePage() {
       <div className="card border border-base-300 bg-base-100 p-6 shadow-xs sm:p-8">
         <div className="mb-6 flex flex-wrap items-center gap-4 border-b border-base-300 pb-6">
           <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-base-300 bg-primary/10 text-primary">
-            {photoURL ? (
+            {profile.photoURL && failedHeaderPhoto !== profile.photoURL ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={photoURL}
-                alt={name}
+                src={profile.photoURL}
+                alt={profile.name}
+                onError={() => setFailedHeaderPhoto(profile.photoURL || null)}
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -139,6 +200,13 @@ export default function CustomerProfilePage() {
           </div>
         </div>
 
+        {saveError && (
+          <div role="alert" className="alert alert-error mb-4 text-sm">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{saveError}</span>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <label className="flex w-full min-w-0 flex-col gap-1.5">
             <span className="text-sm font-medium text-base-content">
@@ -158,21 +226,25 @@ export default function CustomerProfilePage() {
             </div>
           </label>
 
-          <label className="flex w-full min-w-0 flex-col gap-1.5">
-            <span className="text-sm font-medium text-base-content">
-              Photo URL
-            </span>
-            <div className="input input-bordered flex h-11 w-full items-center gap-2">
-              <ImageIcon className="h-4 w-4 shrink-0 text-base-content/50" />
-              <input
-                type="url"
-                placeholder="https://..."
-                value={photoURL}
-                onChange={(e) => setPhotoURL(e.target.value)}
-                className="min-w-0 grow"
-              />
-            </div>
-          </label>
+          <ProfilePhotoField
+            label="Profile Photo"
+            mode={photoMode}
+            photoURL={photoURL}
+            photoFile={photoFile}
+            disabled={saving}
+            error={photoError}
+            onModeChange={handlePhotoModeChange}
+            onPhotoURLChange={(val) => {
+              setPhotoRemoved(false);
+              setPhotoURL(val);
+            }}
+            onPhotoFileChange={(file) => {
+              if (file) setPhotoRemoved(false);
+              setPhotoFile(file);
+            }}
+            onRemovePhoto={() => setPhotoRemoved(true)}
+            onValidationError={setPhotoError}
+          />
 
           <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
             <label className="flex w-full min-w-0 flex-col gap-1.5">
@@ -205,7 +277,14 @@ export default function CustomerProfilePage() {
               disabled={saving}
               className="btn btn-primary w-full sm:w-auto"
             >
-              {saving ? "Saving..." : "Update Profile"}
+              {saving ? (
+                <>
+                  <span className="loading loading-spinner loading-sm" />
+                  {photoFile ? "Uploading & Saving..." : "Saving..."}
+                </>
+              ) : (
+                "Update Profile"
+              )}
             </button>
           </div>
         </form>

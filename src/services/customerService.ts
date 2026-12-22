@@ -117,9 +117,26 @@ export function fetchCustomerProfile(): Promise<
 export function updateCustomerProfileRequest(payload: {
   name?: string;
   photoURL?: string;
+  photoFile?: File | null;
 }): Promise<ApiResponse<{ profile: AuthUser }>> {
+  if (payload.photoFile) {
+    const formData = new FormData();
+    if (payload.name !== undefined) {
+      formData.append("name", payload.name);
+    }
+    formData.append("photo", payload.photoFile);
+
+    return apiRequest("/customer/profile", {
+      method: "PATCH",
+      body: formData,
+    });
+  }
+
   return apiRequest("/customer/profile", {
     method: "PATCH",
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      name: payload.name,
+      photoURL: payload.photoURL,
+    }),
   });
 }

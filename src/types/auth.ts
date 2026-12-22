@@ -19,6 +19,7 @@ export interface RegisterPayload {
   name: string;
   email: string;
   photoURL?: string;
+  photoFile?: File | null;
   password: string;
   role: PublicRegisterRole;
 }
