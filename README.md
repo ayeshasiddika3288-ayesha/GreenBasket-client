@@ -17,7 +17,7 @@ GreenBasket Client is the Next.js (App Router) TypeScript frontend for **GreenBa
 - Dynamic product details pages at `/products/[id]`.
 
 ### Authentication & Route Protection
-- Email/password Login (`/login`) and Registration (`/register`, supporting Customer and pending Store Manager applications) with password strength validation and toast feedback.
+- Email/password Login (`/login`) and Registration (`/register`, supporting Customer with optional profile photo upload or manual Photo URL, and pending Store Manager applications) with password strength validation and toast feedback.
 - Conditional Google Sign-In integration via Google Identity Services (`NEXT_PUBLIC_GOOGLE_CLIENT_ID` required).
 - HttpOnly JWT cookie-based session checks (`credentials: "include"`) backed by the Express API. *(Note: cross-origin deployments across separate domains require browser support for third-party `SameSite=None; Secure` cookies.)*
 - Role-aware redirect (`/dashboard`) and reload-safe `ProtectedRoute` guards for Customer, Store Manager, and Admin portals.
@@ -40,13 +40,13 @@ GreenBasket Client is the Next.js (App Router) TypeScript frontend for **GreenBa
 ### Customer Dashboard (`/dashboard/customer`)
 - Order summary metrics and recent orders overview (`/dashboard/customer`).
 - Persistent server-backed multi-store shopping cart with live Navbar badge count (`/dashboard/customer/cart`).
-- Multi-store checkout grouping items per store with delivery calculations and COD or SSLCommerz payment selection (`/dashboard/customer/checkout`).
+- Multi-store checkout grouping items per store with a required, validated delivery **Postcode** field (stored in order delivery information), delivery calculations, and COD or SSLCommerz payment selection (`/dashboard/customer/checkout`).
 - Payment outcome verification pages (`/payment/success`, `/payment/fail`, `/payment/cancel`) with SSLCommerz retry and COD fallback.
-- Order history with detail modals and pending-order cancellation (`/dashboard/customer/orders`).
-- Customer Profile updates (`/dashboard/customer/profile`).
+- Order history with detail modals (including delivery postcode), and pending-order cancellation (`/dashboard/customer/orders`).
+- Customer Profile updates (`/dashboard/customer/profile`), including PC photo upload, manual photo URL, and reset to default avatar.
 
 ### AI Grocery Shopping Assistant (`/assistant`)
-- Customer-only conversational grocery assistant backed by `/api/ai/grocery-assistant` with optional budget, household size, dietary, and duration preferences.
+- Customer-only conversational grocery assistant backed by `/api/ai/grocery-assistant` (primary `gemini-3.8-flash` with `gemini-3.5-flash-lite` fallback on transient `503`/unavailable errors) with optional budget, household size, dietary, and duration preferences.
 - Displays backend-validated catalog product cards wired directly to the persistent cart.
 
 ## Feature Verification Status
@@ -57,8 +57,9 @@ GreenBasket Client is the Next.js (App Router) TypeScript frontend for **GreenBa
 | Client API network-error unit tests | Verified locally | `node --test tests/apiClient.test.mjs` (3/3 passing with mocked `fetch`) |
 | Live deployment availability | Verified live | Client (`200`) and Backend `/api/health` (`200`, MongoDB connected) |
 | Public storefront & auth pages (`/`, `/shop`, `/login`, `/register`) | Verified visually & live | Read-only smoke checks + local responsive checks (`1440px`, `768px`, `390px`) |
-| Role dashboards (`/dashboard/*`) & multi-store checkout/orders | Implemented; partial live verification | Backend flows verified with unit/mock tests; full live authenticated browser QA requires active credentials and compatible cookie settings |
-| Google Sign-In, Cloudinary upload, SSLCommerz Sandbox, Gemini AI | Implemented; credential-dependent | Require valid OAuth, Cloudinary, SSLCommerz, and Gemini credentials configured on Vercel/Render |
+| SSLCommerz Sandbox payment, IPN & callback redirects | Verified live | Sandbox OTP payment (`GB-SSL-20261222-A0AD7EB5`) validated and marked `paid` via IPN; callback endpoints verified redirecting (`303`) to `/payment/success`, `/payment/fail`, and `/payment/cancel` |
+| Role dashboards (`/dashboard/*`) & multi-store checkout/orders | Implemented; partial live verification | Checkout, postcode persistence, and order/payment backend logic verified (`67/67` server unit tests); full live authenticated browser QA across all roles requires active credentials and compatible cookie settings |
+| Google Sign-In, Cloudinary upload, Gemini AI | Implemented; credential-dependent | Require valid OAuth, Cloudinary, and Gemini credentials configured on Vercel/Render |
 
 ## Technology Stack & npm Packages
 
@@ -77,8 +78,8 @@ GreenBasket Client is the Next.js (App Router) TypeScript frontend for **GreenBa
 ### Backend-Integrated Services (via API)
 - **Authentication:** Express JWT (`HttpOnly` cookies) + optional Google OAuth ID-token sign-in
 - **Payments:** Cash on Delivery & SSLCommerz (Sandbox) via `/api/payments/*`
-- **Media Upload:** Cloudinary image upload via `/api/manager/products`
-- **AI Assistant:** Gemini via `/api/ai/grocery-assistant`
+- **Media Upload:** Cloudinary product image upload via `/api/manager/products`, plus customer registration and profile photo uploads via `POST /api/auth/register` and `PATCH /api/customer/profile` (`FormData` field `photo`, Cloudinary folder `greenbasket/profiles`, supported formats `JPG`/`JPEG`/`PNG`/`WEBP`, maximum size `5 MB`).
+- **AI Assistant:** Gemini via `/api/ai/grocery-assistant` (primary model `gemini-3.8-flash` with fallback to `gemini-3.5-flash-lite` on transient `503`/unavailable errors).
 
 ## Installation & Setup
 
